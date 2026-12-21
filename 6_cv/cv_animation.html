@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>计算机视觉 · 交互实验室</title>
+<style>
+:root{
+  --ink:#0b2330; --ink2:#26424f; --muted:#5f7a86; --faint:#8ba3ac;
+  --line:#dce7ea; --line2:#eaf1f3; --paper:#fff; --bg:#eef3f4;
+  --teal:#0f766e; --teal-d:#0a4d47; --teal-l:#e6f3f1;
+  --rust:#bd582d; --amber:#b4700a; --blue:#2f6db3; --violet:#6d28d9; --rose:#be123c;
+  --green:#17816c; --gray:#607083;
+  --shadow:0 14px 34px -24px rgba(11,35,48,.5);
+  --shadow-s:0 6px 16px -12px rgba(11,35,48,.45);
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ui:"Avenir Next","PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);
+  background:
+    radial-gradient(1100px 480px at 88% -12%, #dcefe8 0%, rgba(220,239,232,0) 62%),
+    radial-gradient(900px 420px at -5% 0%, #e3edf6 0%, rgba(227,237,246,0) 58%),
+    var(--bg);
+  font:15px/1.66 var(--ui);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.wrap{max-width:1400px;margin:0 auto;padding:20px 24px 40px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:26px 30px 24px;color:#eaf6f3;
+  background:linear-gradient(112deg,#07222a 0%,#0b3a41 54%,#0d4b42 100%);
+  box-shadow:0 26px 54px -34px #0b3a41}
+.hero:before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:36px 36px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%)}
+.hero:after{content:"";position:absolute;right:-90px;top:-140px;width:460px;height:460px;border-radius:50%;
+  background:radial-gradient(circle,rgba(93,214,186,.20),rgba(93,214,186,0) 65%)}
+.hero .row{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:26px}
+.kicker{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#8fd8c6;font-weight:600}
+.hero h1{margin:9px 0 8px;font-size:35px;line-height:1.2;font-weight:650;letter-spacing:.004em}
+.hero p{margin:0;color:#b9d6d1;max-width:840px;font-size:14.5px}
+.hero .side{text-align:right;flex:0 0 auto;padding-top:4px}
+.hero .side .files{font:12px/1.9 var(--mono);color:#9fd3c9}
+.hero .side .files span{display:block;color:#6fa8a0}
+.hero .side .files a{color:#d5f1e9;text-decoration-thickness:1px;text-underline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:2}
+.chip{border:1px solid rgba(255,255,255,.17);background:rgba(255,255,255,.055);padding:5px 11px;border-radius:999px;font-size:12px;color:#d7ece7}
+.chip b{color:#fff;font-weight:600}
+
+.tabs{position:sticky;top:0;z-index:30;margin:16px -24px 18px;padding:9px 24px;display:flex;gap:6px;overflow-x:auto;
+  background:rgba(238,243,244,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(180,203,209,.5);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid transparent;background:transparent;color:var(--ink2);
+  font:13px/1 var(--ui);padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;transition:.18s}
+.tab b{font:11px var(--mono);color:var(--faint);font-weight:600}
+.tab:hover{background:rgba(255,255,255,.7);color:var(--ink)}
+.tab.on{background:#fff;border-color:var(--line);color:var(--teal-d);box-shadow:var(--shadow-s)}
+.tab.on b{color:var(--teal)}
+
+.panel{display:none}
+.panel.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.phead{display:flex;align-items:flex-end;gap:16px;margin:4px 2px 16px;flex-wrap:wrap}
+.phead .num{font:600 34px/1 var(--mono);color:var(--teal);opacity:.35;letter-spacing:-.02em}
+.phead h2{margin:0;font-size:22px;font-weight:650;letter-spacing:.005em}
+.phead p{margin:0;color:var(--muted);font-size:13.5px;max-width:920px}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:16px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.span2{grid-column:1/-1}
+.split2{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.6fr);gap:18px;align-items:start}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.card.tight{padding:13px 14px}
+.card + .card{margin-top:16px}
+.c-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.c-title h3{margin:0;font-size:14px;font-weight:650;letter-spacing:.01em}
+.c-title .hint{font-size:11.5px;color:var(--faint);font-family:var(--mono);text-align:right}
+canvas{display:block;width:100%;border-radius:10px}
+.cv-holder{position:relative;margin:2px 0 4px}
+.cv-holder.hoverable{cursor:crosshair}
+.cap{font-size:11.5px;color:var(--faint);text-align:center;margin-top:5px;line-height:1.45}
+.dual-canvas{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+
+.controls{display:flex;flex-wrap:wrap;gap:9px 14px;align-items:center;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line2)}
+.controls.plain{margin:0;padding:0;border:0}
+.ctl{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap}
+.ctl > span.lbl{color:var(--muted);font-size:12px;white-space:nowrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:9px;padding:6px 11px;font:12.5px var(--ui);
+  cursor:pointer;transition:.16s;white-space:nowrap}
+.btn:hover{border-color:#9dc6c0;color:var(--teal-d);box-shadow:var(--shadow-s)}
+.btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d)}
+.btn.mini{padding:4px 8px;font-size:11.5px;border-radius:7px}
+.btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:6px 10px;font:12.5px var(--ui);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg button + button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--teal-l);color:var(--teal-d);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border-radius:5px;background:#c8dade;width:138px;cursor:pointer;outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;background:var(--teal);border:2px solid #fff;box-shadow:0 1px 4px rgba(11,35,48,.35)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--teal);border:2px solid #fff}
+label.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);cursor:pointer;user-select:none}
+label.chk input{accent-color:var(--teal);width:14px;height:14px}
+.digit-btns{display:flex;flex-wrap:wrap;gap:5px}
+.digit-btn{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:8px;min-width:28px;height:28px;padding:0 7px;
+  font:12.5px var(--mono);cursor:pointer;transition:.16s}
+.digit-btn:hover{border-color:#9dc6c0;color:var(--teal-d)}
+.digit-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+
+.kv{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:13px;margin-top:2px}
+.kv .k{color:var(--muted);min-width:0}
+.kv .v{font-family:var(--mono);font-size:13px;text-align:right;color:var(--ink);white-space:nowrap}
+.kv .v.big{font-size:19px;font-weight:600;color:var(--teal-d)}
+.kv .v.warn{color:var(--rose)}
+.kv .v.ok{color:var(--green)}
+.rule{height:1px;background:var(--line2);margin:11px 0}
+.mono{font-family:var(--mono);font-feature-settings:"tnum"}
+.small{font-size:12px;color:var(--muted)}
+.tiny{font-size:11.5px;color:var(--faint)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:9px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;background:currentColor}
+.legend i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);height:2px}
+
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+table.tbl th{text-align:left;font-weight:600;color:var(--faint);font-size:11px;letter-spacing:.05em;
+  padding:6px 8px;border-bottom:1px solid var(--line)}
+table.tbl td{padding:6px 8px;border-bottom:1px solid var(--line2);font-family:var(--mono);font-size:12.5px}
+table.tbl td.txt{font-family:var(--ui);font-size:12.5px}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl tr.hl td{background:#f2faf8}
+table.tbl tr.clickable{cursor:pointer}
+table.tbl tr.clickable:hover td{background:#f7fbfa}
+
+.note{background:#f4f9f8;border-left:3px solid var(--teal);border-radius:0 10px 10px 0;padding:11px 14px;font-size:13px;color:var(--ink2)}
+.note.warn{background:#fdf6f3;border-left-color:var(--rust)}
+.note b{color:var(--ink)}
+.note .mono{color:var(--teal-d)}
+.formula{font-family:var(--mono);font-size:13px;background:#f6faf9;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;overflow-x:auto;color:var(--teal-d)}
+.mini-title{font-size:11px;color:var(--muted);letter-spacing:.03em;margin-bottom:5px;font-weight:600}
+.mini-matrix{display:grid;grid-template-columns:repeat(3,40px);gap:3px}
+.mini-matrix .mc{height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:11px var(--mono);color:var(--ink);background:#f2f8f7;border:1px solid #e5efee;white-space:nowrap;overflow:hidden;padding:0 2px}
+.mini-matrix .mc.pos{background:#e2f2ee;color:#0a4d47;border-color:#c8e4dd}
+.mini-matrix .mc.neg{background:#fcece6;color:#9a3c1f;border-color:#f3d4c7}
+.mm-row{display:flex;gap:12px;margin-top:11px;flex-wrap:wrap}
+.kernel-row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+
+details.qa{border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#fff;margin-top:9px}
+details.qa summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2);list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary:before{content:"▸";color:var(--teal);margin-right:7px;display:inline-block;transition:.2s}
+details.qa[open] summary:before{transform:rotate(90deg)}
+details.qa .ans{margin-top:9px;font-size:13px;color:var(--ink2);border-top:1px dashed var(--line2);padding-top:9px}
+
+/* page 03 flow */
+.model-seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.model-seg button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;font:12px var(--ui);color:var(--ink2);cursor:pointer}
+.model-seg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.flow{display:flex;flex-direction:column;gap:0}
+.fnode{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:#fff;cursor:pointer;transition:.15s}
+.fnode:hover{border-color:#9dc6c0;background:#f8fcfb}
+.fnode.on{border-color:var(--teal);background:var(--teal-l);box-shadow:inset 3px 0 0 var(--teal)}
+.fnode .fdot{width:8px;height:8px;border-radius:50%;background:#c6d9dc;flex:0 0 auto}
+.fnode.on .fdot{background:var(--teal)}
+.fnode .fname{font-size:12.5px;font-weight:600;min-width:88px}
+.fnode .ftype{font-size:11.5px;color:var(--muted);flex:1;min-width:0;font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnode .fshape{font-size:11.5px;color:var(--teal-d);font-family:var(--mono);white-space:nowrap}
+.fnode .fparam{font-size:10.5px;color:var(--faint);font-family:var(--mono);min-width:56px;text-align:right;white-space:nowrap}
+.farrow{height:15px;margin-left:22px;border-left:1px dashed #b9d0d4;width:0}
+.fstart{border:1px dashed #aac8cd;background:#f7fbfb;color:var(--ink2);border-radius:10px;padding:7px 11px;font:11.5px var(--mono);display:flex;justify-content:space-between;gap:10px;cursor:default}
+.branch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.branch-box{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfdfd;min-width:0}
+.branch-box .bname{font-size:11.5px;font-weight:650;color:var(--teal-d);margin-bottom:6px}
+.branch-box .fnode{padding:5px 8px;gap:7px;border-radius:8px}
+.branch-box .fnode .fname{font-size:11.5px;min-width:64px}
+.branch-box .fnode .ftype{font-size:10.5px}
+.branch-box .fnode .fparam{display:none}
+.branch-box .fnode .fshape{font-size:10.5px}
+.branch-box .fstart{font-size:10.5px;padding:5px 8px}
+.merge-label{margin:11px 0 6px;font-size:11.5px;color:var(--muted);text-align:center}
+.detail-grid{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:13px}
+.detail-grid .dk{color:var(--muted)}
+.detail-grid .dv{font-family:var(--mono);text-align:right}
+
+/* page 06 */
+.house-preds{display:flex;flex-wrap:wrap;gap:9px;margin:2px 0 12px}
+.house-preds > div{flex:1;min-width:88px;background:#f3f8f7;border-radius:10px;padding:8px 10px;border:1px solid transparent}
+.house-preds > div.on{background:var(--teal-l);border-color:#c6e3dc}
+.house-preds small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.house-preds output{font:600 16px var(--mono);color:var(--teal-d);white-space:nowrap}
+.house-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
+.house-sliders .hs{margin-bottom:2px}
+.house-sliders .hrow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1px}
+.house-sliders input[type=range]{width:100%}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:92px 1fr 54px;gap:8px;align-items:center;font-size:12px;color:var(--ink2)}
+.bar-track{height:8px;border-radius:5px;background:#e7f0f0;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;background:var(--teal);transition:width .3s}
+.bar-row .bv{text-align:right;font-family:var(--mono);font-size:12px}
+.fusion{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px}
+.fusion .fbox{border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:#f9fcfc;font-family:var(--mono);font-size:11px}
+.fusion .fbox b{font-family:var(--ui);display:block;font-size:11.5px;color:var(--teal-d)}
+.fusion .arr{color:#9bb5ba;font-size:15px}
+
+/* page 04 */
+.shift-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.readout-big{font:600 20px var(--mono);color:var(--teal-d)}
+
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--faint);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+@media (max-width:1180px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .grid3{grid-template-columns:minmax(0,1fr)}
+  .hero h1{font-size:27px}
+  .hero .side{display:none}
+}
+@media (max-width:760px){
+  .wrap{padding:14px 14px 30px}
+  .tabs{margin:12px -14px 14px;padding:8px 14px}
+  .phead .num{font-size:26px}
+  .hero{padding:20px}
+  .split2,.dual-canvas,.shift-cards,.branch-grid{grid-template-columns:minmax(0,1fr)}
+  .house-sliders{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="row">
+    <div>
+      <div class="kicker">06 · 计算机视觉 / computer vision</div>
+      <h1>计算机视觉：让网络看见图像</h1>
+      <p>从一张 28×28 的手写数字出发，看图像怎样变成张量、3×3 的卷积核怎样滑过局部、池化怎样缩小尺寸；再把同一套 CNN 骨架用到旋转角度回归与“图像 + 表格”的多模态房价预测。</p>
+    </div>
+    <div class="side">
+      <div class="files"><a href="6_teach_cv.ipynb">6_teach_cv.ipynb</a><span>4 个实验 · CIFAR-10 / MNIST / Fashion-MNIST / House Prices</span><span>传统基线 vs CNN</span></div>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip">MNIST 真实样本 <b>28×28</b></span>
+    <span class="chip">CIFAR-10 <b>3×32×32</b></span>
+    <span class="chip">卷积核 <b>3×3</b></span>
+    <span class="chip">离线可交互</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="计算机视觉实验章节">
+  <button class="tab on" data-p="0"><b>00</b>图像张量</button>
+  <button class="tab" data-p="1"><b>01</b>卷积</button>
+  <button class="tab" data-p="2"><b>02</b>池化·感受野</button>
+  <button class="tab" data-p="3"><b>03</b>CNN 张量流</button>
+  <button class="tab" data-p="4"><b>04</b>为什么卷积</button>
+  <button class="tab" data-p="5"><b>05</b>旋转回归</button>
+  <button class="tab" data-p="6"><b>06</b>多模态房价</button>
+  <button class="tab" data-p="7"><b>07</b>混淆矩阵·自测</button>
+</nav>
+
+<!-- ============================== 00 ============================== -->
+<section class="panel on" id="p0">
+  <div class="phead"><span class="num">00</span><div>
+    <h2>一张图片，在模型眼里是什么？</h2>
+    <p>模型不“看”图像，它读到的是一张数字表，形状为 [C, H, W]。先看 MNIST 的 1×28×28 灰度数字和 CIFAR-10 的 3×32×32 彩色图像，再把像素拉成一条向量。</p>
+  </div></div>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="c-title"><h3>MNIST 手写数字 · 1 × 28 × 28</h3><span class="hint" id="hint-mnist">数字 5</span></div>
+        <div class="split2">
+          <div>
+            <div class="cv-holder hoverable"><canvas id="cv-mnist" data-h="356"></canvas></div>
+            <div class="cap">悬停查看像素坐标 (h,w) 与强度；右侧换一张真实测试图</div>
+          </div>
+          <div>
+            <div class="mini-title">选一张真实 MNIST 测试图</div>
+            <div class="digit-btns" id="mnist-btns"></div>
+            <div class="controls plain" style="margin-top:12px">
+              <button class="btn mini" id="btn-shuffle">打乱像素</button>
+              <button class="btn mini" id="btn-unshuffle">还原空间</button>
+            </div>
+            <div class="note warn" id="shuffle-note" style="margin-top:12px;font-size:12px">展平后的向量只记得“第 i 个像素是多少”，不知道谁和谁相邻。把像素位置打乱，向量的数值一个不少，但图像已经不是数字。</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>CIFAR-10 彩色图像 · 3 × 32 × 32</h3><span class="hint" id="hint-cifar">benz · automobile</span></div>
+        <div class="split2">
+          <div>
+            <div class="cv-holder hoverable"><canvas id="cv-cifar" data-h="244"></canvas></div>
+            <div class="cap">悬停查看某个像素的 RGB 值</div>
+          </div>
+          <div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+              <div><canvas id="cv-ch-r" data-h="82"></canvas><div class="cap">R</div></div>
+              <div><canvas id="cv-ch-g" data-h="82"></canvas><div class="cap">G</div></div>
+              <div><canvas id="cv-ch-b" data-h="82"></canvas><div class="cap">B</div></div>
+            </div>
+            <div class="mini-title" style="margin-top:12px">换一张 CIFAR-10 测试图片</div>
+            <div class="digit-btns" id="cifar-btns"></div>
+            <div class="note" style="margin-top:12px;font-size:12px">同一张图在程序里是三个 32×32 矩阵叠在一起。PyTorch 用 [C,H,W]：先通道，再高，再宽。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="c-title"><h3>刚才悬停的那个像素</h3><span class="hint">MNIST</span></div>
+        <div class="kv">
+          <span class="k">输入张量形状</span><span class="v">[1, 28, 28]</span>
+          <span class="k">元素个数</span><span class="v">784</span>
+          <span class="k">像素 (h, w)</span><span class="v" id="rd-pos">—</span>
+          <span class="k">摊平后下标 i = h·28 + w</span><span class="v" id="rd-idx">—</span>
+          <span class="k">原始强度（0–255）</span><span class="v" id="rd-raw">—</span>
+          <span class="k">标准化后 (v/255 − 0.1307) / 0.3081</span><span class="v" id="rd-norm">—</span>
+        </div>
+        <div class="rule"></div>
+        <div class="c-title" style="margin:0 0 6px"><h3 style="font-size:13px">CIFAR-10 像素</h3><span class="hint" id="rd-cifar-pos">—</span></div>
+        <div class="kv">
+          <span class="k">输出形状</span><span class="v">[3, 32, 32]</span>
+          <span class="k">元素个数</span><span class="v">3,072</span>
+          <span class="k">RGB 三通道（0–255）</span><span class="v" id="rd-rgb">—</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>四个实验的输入，一次看清</h3><span class="hint">4 个实验</span></div>
+        <table class="tbl">
+          <thead><tr><th>实验</th><th>输入张量</th><th>展平/特征</th><th>任务</th></tr></thead>
+          <tbody>
+            <tr><td class="txt">CIFAR-10</td><td>[3,32,32]</td><td>3,072</td><td class="txt">10 分类</td></tr>
+            <tr><td class="txt">MNIST</td><td>[1,28,28]</td><td>784</td><td class="txt">10 分类</td></tr>
+            <tr><td class="txt">Fashion-MNIST</td><td>[1,28,28]</td><td>784</td><td class="txt">角度回归</td></tr>
+            <tr><td class="txt">House Prices</td><td>[3,128,128]</td><td>49,152 + 4 维表格</td><td class="txt">log 房价回归</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:11px">传统方法把图像 <b>展平</b> 成 784 或 3,072 维向量；CNN 保持 [C,H,W] 的二维排列，让卷积核在邻域上滑动。实验 4 还把图像和 4 个结构化特征（bed、bath、sqft、n_citi）拼在一起。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 01 ============================== -->
+<section class="panel" id="p1">
+  <div class="phead"><span class="num">01</span><div>
+    <h2>卷积：一个 3×3 的核，滑过整张图</h2>
+    <p>输出格 (i, j) 只读取输入里对应的 3×3 邻域：9 对数字相乘再求和，得到特征图上的一个数。同一个核在每一个位置复用同一组权重。</p>
+  </div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="c-title"><h3>输入 → 卷积 → 特征图</h3><span class="hint" id="hint-conv">stride 1 · padding 1 · ReLU 后</span></div>
+      <div class="dual-canvas">
+        <div>
+          <div class="cv-holder hoverable"><canvas id="cv-conv-in" data-h="336"></canvas></div>
+          <div class="cap" id="cap-conv-in">输入 28×28 · 橙色框是当前 3×3 窗口</div>
+        </div>
+        <div>
+          <div class="cv-holder hoverable"><canvas id="cv-conv-out" data-h="336"></canvas></div>
+          <div class="cap" id="cap-conv-out">输出特征图 · 悬停任意格子查看它怎么算</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><span class="lbl">数字</span><div class="digit-btns" id="conv-digit-btns"></div></div>
+        <div class="ctl"><span class="lbl">卷积核</span><div class="seg" id="kernel-seg"></div></div>
+        <div class="ctl"><span class="lbl">步长 S</span><div class="seg" id="stride-seg"><button data-v="1" class="on">1</button><button data-v="2">2</button></div></div>
+        <div class="ctl"><span class="lbl">填充 P</span><div class="seg" id="pad-seg"><button data-v="0">0</button><button data-v="1" class="on">1</button></div></div>
+        <label class="chk"><input type="checkbox" id="ck-relu" checked>ReLU</label>
+        <button class="btn mini primary" id="btn-scan">▶ 扫描</button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="c-title"><h3>当前卷积核</h3><span class="hint">3×3 · 权重共享</span></div>
+        <div class="kernel-row">
+          <div class="mini-matrix" id="k-mat"></div>
+          <div class="kv" style="flex:1;min-width:130px">
+            <span class="k">名称</span><span class="v" id="rd-kname">垂直边缘</span>
+            <span class="k">权重个数</span><span class="v">9（+1 bias）</span>
+            <span class="k">复用位置数</span><span class="v" id="rd-kreuse">784</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>选中的输出格 (i, j)</h3><span class="hint" id="rd-opos">(14, 14)</span></div>
+        <div class="kv">
+          <span class="k">输入窗口左上角 (h₀, w₀)</span><span class="v" id="rd-win">—</span>
+          <span class="k">9 个乘加之和</span><span class="v big" id="rd-sum">—</span>
+          <span class="k">加偏置 b = 0 后</span><span class="v" id="rd-bias">—</span>
+          <span class="k">激活后输出</span><span class="v" id="rd-act">—</span>
+        </div>
+        <div class="mm-row">
+          <div><div class="mini-title">输入窗口 x</div><div class="mini-matrix" id="win-mat"></div></div>
+          <div><div class="mini-title">乘积 x·k</div><div class="mini-matrix" id="prod-mat"></div></div>
+        </div>
+        <div class="small" id="rd-formula" style="margin-top:9px"></div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>为什么要“滑”而不是“全连接”</h3></div>
+        <div class="kv">
+          <span class="k">这个卷积核的权重</span><span class="v">9 个</span>
+          <span class="k">每个输出位置独立 3×3 权重</span><span class="v" id="rd-local">7,056</span>
+          <span class="k">全连接 28×28 → 28×28</span><span class="v">614,656</span>
+        </div>
+        <div class="note" style="margin-top:10px">同一组 9 个权重在整张图上重复使用（<b>权重共享</b>），每个输出只连接 3×3 邻域（<b>局部连接</b>）。卷积核是教学用固定核，不是训练得到的权重。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 02 ============================== -->
+<section class="panel" id="p2">
+  <div class="phead"><span class="num">02</span><div>
+    <h2>池化与感受野：尺寸怎样逐层缩小</h2>
+    <p>卷积得到 28×28 的特征图后，2×2 的最大池化在每个小窗口里只留一个最大值。特征图缩小一半，但下一个格子“看见”的输入范围反而更大。</p>
+  </div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="c-title"><h3>输入 → 卷积 → 池化</h3><span class="hint" id="hint-pool">垂直边缘核 · 2×2 最大池化</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start">
+        <div><div class="cv-holder"><canvas id="cv-pool-in" data-h="235"></canvas></div><div class="cap">输入 28×28 · 橙框 4×4 感受野</div></div>
+        <div><div class="cv-holder"><canvas id="cv-pool-conv" data-h="235"></canvas></div><div class="cap">Conv + ReLU 28×28</div></div>
+        <div><div class="cv-holder hoverable"><canvas id="cv-pool-out" data-h="235"></canvas></div><div class="cap">Pool 14×14 · 点任意格子</div></div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><span class="lbl">数字</span><div class="digit-btns" id="pool-digit-btns"></div></div>
+        <div class="ctl"><span class="lbl">池化方式</span><div class="seg" id="pool-seg"><button data-v="max" class="on">最大池化</button><button data-v="avg">平均池化</button></div></div>
+      </div>
+      <div class="note" style="margin-top:12px">池化没有可训练的权重：最大池化只保留每个 2×2 窗口里的最大值（反向传播时梯度也只通向那个最大值的位置）；平均池化则取四个数的平均。</div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="c-title"><h3>选中的池化格 (r, c)</h3><span class="hint" id="rd-pool-pos">(6, 6)</span></div>
+        <div class="kv">
+          <span class="k">2×2 卷积输出窗口</span><span class="v" id="rd-pool-win">—</span>
+          <span class="k">窗口里的 4 个值</span><span class="v" id="rd-pool-vals">—</span>
+          <span class="k">池化结果</span><span class="v big" id="rd-pool-val">—</span>
+          <span class="k">它看到的输入感受野</span><span class="v" id="rd-pool-rf">4 × 4 = 16 像素</span>
+        </div>
+        <div class="rule"></div>
+        <div class="small" id="rd-pool-note">最大池化选出了 2×2 窗口里的最大值；它对应的卷积格各自看过 3×3 的输入，并起来就是 4×4。</div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>SimpleMNISTCNN 的形状变化</h3><span class="hint">与 notebook 一致</span></div>
+        <table class="tbl">
+          <thead><tr><th>步骤</th><th>形状 [C,H,W]</th><th>参数</th></tr></thead>
+          <tbody>
+            <tr><td class="txt">输入</td><td>[1, 28, 28]</td><td>0</td></tr>
+            <tr><td class="txt">Conv1 3×3, p=1</td><td>[16, 28, 28]</td><td>160</td></tr>
+            <tr><td class="txt">MaxPool 2×2</td><td>[16, 14, 14]</td><td>0</td></tr>
+            <tr><td class="txt">Conv2 3×3, p=1</td><td>[32, 14, 14]</td><td>4,640</td></tr>
+            <tr><td class="txt">MaxPool 2×2</td><td>[32, 7, 7]</td><td>0</td></tr>
+            <tr><td class="txt">展平</td><td>[1568]</td><td>0</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:10px">再做一次卷积和池化：感受野从 3×3 → 4×4 → 6×6 → 7×7。到第二层池化，一个格子已经能看到输入里 7×7 的范围。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 03 ============================== -->
+<section class="panel" id="p3">
+  <div class="phead"><span class="num">03</span><div>
+    <h2>一张图穿过 CNN：张量流与参数量</h2>
+    <p>notebook 的每个 CNN 都在打印“输入是什么形状、每层变成什么形状、有多少参数”。点任意一层看它的公式，切换模型比较四种任务的网络。</p>
+  </div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="c-title"><h3>点击任意一层</h3><span class="hint" id="hint-model">SimpleCNN · CIFAR-10 分类</span></div>
+      <div class="model-seg" id="model-seg"></div>
+      <div class="flow" id="flow"></div>
+      <div class="controls">
+        <button class="btn mini primary" id="btn-flow-play">▶ 逐层前向</button>
+        <span class="small" id="flow-tip">从输入一路点到输出，看形状和参数量怎么变。</span>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="layer-detail">
+        <div class="c-title"><h3 id="ld-name">—</h3><span class="hint" id="ld-tag">—</span></div>
+        <div class="detail-grid" id="ld-grid"></div>
+        <div class="formula" id="ld-formula" style="margin-top:11px"></div>
+        <div class="small" id="ld-note" style="margin-top:9px"></div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>参数量对比</h3><span class="hint">可训练参数 · 对数刻度</span></div>
+        <div class="cv-holder"><canvas id="cv-params" data-h="228"></canvas></div>
+        <div class="legend"><span>点击上方按钮切换模型；条形长度按 log₁₀ 缩放</span></div>
+      </div>
+      <div class="card">
+        <div class="note">形状规律：卷积 <b>(H+2P−K)/S+1</b>；池化 2×2 每边减半；展平后接全连接。HousePriceCNN 的输入是 128×128，所以第三次池化后是 64×16×16，展平为 16,384 维；MNIST / Fashion-MNIST 的 28×28 经过两次池化只剩 7×7。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 04 ============================== -->
+<section class="panel" id="p4">
+  <div class="phead"><span class="num">04</span><div>
+    <h2>为什么卷积：同一个形状，平移到哪里都认识</h2>
+    <p>把同一张手写数字 1 左右平移。展平后的线性模型把每个像素位置都当成独立特征，位置一变分数就掉；3×3 卷积核在每个位置复用同一组权重，所以响应还在。</p>
+  </div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="c-title"><h3>把数字向右 / 向左平移</h3><span class="hint">真实 MNIST 测试样本 · 数字 1</span></div>
+      <div class="dual-canvas">
+        <div>
+          <div class="cv-holder"><canvas id="cv-shift-digit" data-h="295"></canvas></div>
+          <div class="cap" id="cap-shift">平移 Δx = 0 像素</div>
+        </div>
+        <div>
+          <div class="cv-holder"><canvas id="cv-shift-feat" data-h="295"></canvas></div>
+          <div class="cap">垂直边缘核的 ReLU 响应（同一组 9 个权重）</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><span class="lbl">水平平移 Δx</span><input type="range" id="sl-shift" min="-4" max="4" step="1" value="0"><span class="mono" id="lb-shift" style="width:38px;text-align:right">0</span></div>
+        <button class="btn mini" id="btn-shift-zero">回到中心</button>
+        <button class="btn mini" id="btn-shift-play">▶ 自动平移</button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="c-title"><h3>两种模型的读数</h3><span class="hint">同一个平移量下</span></div>
+        <div class="kv">
+          <span class="k">水平平移 Δx</span><span class="v" id="rd-shift">0 像素</span>
+          <span class="k">展平模板余弦相似度</span><span class="v big" id="rd-sim">1.000</span>
+          <span class="k">垂直边缘最大响应</span><span class="v big" id="rd-vmax">—</span>
+          <span class="k">最大响应出现的位置</span><span class="v" id="rd-vpos">—</span>
+        </div>
+        <div class="rule"></div>
+        <div class="kv">
+          <span class="k">全连接 784 → 128 的参数</span><span class="v">100,480</span>
+          <span class="k">Conv 1→16, 3×3 的参数</span><span class="v">160</span>
+          <span class="k">简单卷积核的权重</span><span class="v">9（+1 bias）</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>两种模型差在哪</h3></div>
+        <div class="note"><b>展平 + 线性层：</b>每个输入像素都有自己的一票，模板只对“中心对齐”的图打高分。<br><b>卷积核：</b>同一组 3×3 权重在 28×28=784 个位置复用；竖线无论出现在左、中、右，都会被同一个核检测到，只是响应位置跟着移动。</div>
+        <div class="small" style="margin-top:9px">这里只演示水平平移（不旋转、不缩放）；卷积核是固定边缘核，不是训练出来的。它展示的是 CNN 的结构先验，而不是分类准确率。</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="c-title"><h3>同一个形状，平移到哪里都认识</h3><span class="hint">横轴：水平平移 Δx；纵轴：归一化得分</span></div>
+    <div class="cv-holder"><canvas id="cv-shift-chart" data-h="226"></canvas></div>
+    <div class="legend">
+      <span style="color:var(--amber)"><i></i>展平模板余弦相似度</span>
+      <span style="color:var(--teal)"><i></i>卷积最大响应（÷ 最大值）</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 05 ============================== -->
+<section class="panel" id="p5">
+  <div class="phead"><span class="num">05</span><div>
+    <h2>旋转角度回归：把输出从 10 类改成 1 个数</h2>
+    <p>Fashion-MNIST 的服饰图像被随机旋转 −45°～45°，模型要预测这个<b>连续的角度</b>。卷积层不变，最后一层改成 128 → 1，损失函数换成 MSE，评价指标换成 MAE / RMSE / R²。</p>
+  </div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="c-title"><h3>Fashion-MNIST 服饰旋转</h3><span class="hint" id="hint-garment">T-shirt/top</span></div>
+      <div class="cv-holder"><canvas id="cv-rot" data-h="326"></canvas></div>
+      <div class="controls">
+        <div class="ctl"><span class="lbl">真实旋转角</span><input type="range" id="sl-angle" min="-45" max="45" step="0.5" value="20"><span class="mono" id="lb-angle" style="width:62px;text-align:right">+20.0°</span></div>
+        <button class="btn mini" id="btn-rot-play">▶ 自动旋转</button>
+        <div class="ctl"><span class="lbl">服饰</span><div class="seg" id="garment-seg"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="c-title"><h3>Ridge 回归看到的是什么</h3><span class="hint">展平 784 维 + 线性回归</span></div>
+        <div class="kv">
+          <span class="k">真实角度 y</span><span class="v" id="rd-angle">+20.0°</span>
+          <span class="k">Ridge 预测 ŷ</span><span class="v big" id="rd-pred-angle">—</span>
+          <span class="k">绝对误差 |ŷ − y|</span><span class="v" id="rd-rot-err">—</span>
+          <span class="k">测试集 MAE / RMSE</span><span class="v" id="rd-rot-test">—</span>
+          <span class="k">测试集 R²</span><span class="v" id="rd-rot-r2">—</span>
+        </div>
+        <div class="rule"></div>
+        <div class="small">页面里嵌入的是本页用同一套预处理复算的 Ridge 权重（3,000 训练 / 800 测试，角度范围 −45°～45°，α = 1）。它不是 notebook 中 RotationCNN 的数值。</div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>分类 → 回归，只改最后一层</h3></div>
+        <div class="kv">
+          <span class="k">CIFAR-10 CNN 最后一层</span><span class="v">128 → 10 logits</span>
+          <span class="k">RotationCNN 最后一层</span><span class="v">128 → 1 个角度</span>
+          <span class="k">损失函数</span><span class="v">CrossEntropy → MSE</span>
+          <span class="k">评价指标</span><span class="v">准确率 → MAE/RMSE/R²</span>
+        </div>
+        <div class="note" style="margin-top:10px">卷积主干完全一样：1→16→32 两个卷积、两次池化到 7×7。分类输出 10 个分数用 Softmax + CrossEntropy；旋转回归输出 1 个实数，直接和真实角度算均方误差。</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2 even" style="margin-top:16px">
+    <div class="card">
+      <div class="c-title"><h3>当前服饰：真实角度 → Ridge 预测</h3><span class="hint">拖动滑杆移动橙色点</span></div>
+      <div class="cv-holder"><canvas id="cv-rot-curve" data-h="238"></canvas></div>
+      <div class="legend"><span style="color:var(--amber)"><i></i>Ridge 预测曲线</span><span style="color:var(--faint)"><i class="dash"></i>理想 y = x</span><span style="color:var(--rose)"><i></i>当前角度</span></div>
+    </div>
+    <div class="card">
+      <div class="c-title"><h3>测试集：真实角度 vs 预测角度</h3><span class="hint">800 条测试中的 160 条</span></div>
+      <div class="cv-holder"><canvas id="cv-rot-scatter" data-h="238"></canvas></div>
+      <div class="legend"><span style="color:var(--teal)"><i></i>Ridge 预测</span><span style="color:var(--faint)"><i class="dash"></i>理想 y = x</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 06 ============================== -->
+<section class="panel" id="p6">
+  <div class="phead"><span class="num">06</span><div>
+    <h2>多模态房价：图像分支 + 结构化特征</h2>
+    <p>只用房屋外观图片预测房价信息不够；把图像特征和表格属性（卧室数 bed、浴室数 bath、面积 sqft、城市数 n_citi）拼在一起，模型才拿得到主要信息。下面的合成数据用来演示三种输入方式的差别。</p>
+  </div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="c-title"><h3>房价回归：三种输入方式的测试集表现</h3><span class="hint">合成教学数据 · 150 训练 / 50 测试</span></div>
+      <div class="cv-holder"><canvas id="cv-house-chart" data-h="318"></canvas></div>
+      <div class="legend">
+        <span style="color:var(--teal)"><i></i>预测值</span>
+        <span style="color:var(--amber)"><i></i>真实值（y = x 虚线）</span>
+      </div>
+      <div class="controls">
+        <div class="ctl"><span class="lbl">展示的模型</span><div class="seg" id="house-mode-seg">
+          <button data-m="image">只用图像分支</button><button data-m="struct">只用表格特征</button><button data-m="both" class="on">图像 + 表格</button>
+        </div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="c-title"><h3>这个房子的预测</h3><span class="hint" id="house-mode-label">图像 + 表格</span></div>
+        <div class="house-preds">
+          <div><small>只用图像</small><output id="hp-image">—</output></div>
+          <div><small>只用表格</small><output id="hp-struct">—</output></div>
+          <div class="on" id="hp-both-box"><small>图像 + 表格</small><output id="hp-both">—</output></div>
+        </div>
+        <div class="kv">
+          <span class="k">合成公式的真实期望价</span><span class="v" id="hp-true">—</span>
+          <span class="k">单位</span><span class="v">美元</span>
+        </div>
+        <div class="rule"></div>
+        <div class="mini-title">测试集 R²（log 房价）</div>
+        <div class="bars" id="house-r2"></div>
+        <div class="small" style="margin-top:9px">图像分支只给出 1 个“外观分”时，几乎解释不了价格；表格特征补上了主要信息，融合后 R² 最高。</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="c-title"><h3>拖动 4 个结构化特征 + 1 个图像外观分</h3><span class="hint">换一套房子，预测实时更新 · 合成数据</span></div>
+    <div class="grid2" style="gap:20px">
+      <div class="house-sliders" id="house-sliders"></div>
+      <div>
+        <div class="mini-title">notebook 里的多模态结构（MultiModalHouseCNN）</div>
+        <div class="fusion">
+          <div class="fbox"><b>图像分支</b>[3,128,128] → 3 次卷积池化 → [64,16,16] → 128 维</div>
+          <span class="arr">↘</span>
+          <div class="fbox"><b>表格分支</b>[bed, bath, sqft, n_citi] → Linear 4→32 → 32 维</div>
+          <span class="arr">→</span>
+          <div class="fbox"><b>拼接 + 融合</b>128 + 32 = 160 → 64 → 1（log 房价）</div>
+        </div>
+        <div class="note" style="margin-top:11px">MultiModalHouseCNN 共 <b>2,121,393</b> 个可训练参数；其中图像分支的 16384→128 全连接就占了 2,097,280 个。参考：只用图像的 HousePriceCNN 有 2,120,993 个参数。</div>
+        <div class="small" style="margin-top:9px">本页的可视化用合成数据（外观分 + 4 个表格特征 → log 房价）来演示“图像信息有限、表格特征补足、拼接融合”的直觉，不是 notebook 的 SoCal 实测结果。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 07 ============================== -->
+<section class="panel" id="p7">
+  <div class="phead"><span class="num">07</span><div>
+    <h2>混淆矩阵与错误分析</h2>
+    <p>测试集上 1000 张手写数字，模型错在哪？下面是“像素展平 + 逻辑回归”传统基线在本页复算的结果：训练 5,000 张、测试 1,000 张，准确率 88.9%。点击矩阵格子或错题看细节。</p>
+  </div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="c-title"><h3>MNIST 混淆矩阵（真实 × 预测）</h3><span class="hint" id="hint-cm">数字 = 样本数</span></div>
+      <div class="cv-holder hoverable"><canvas id="cv-cm" data-h="480"></canvas></div>
+      <div class="controls">
+        <div class="ctl"><span class="lbl">显示</span><div class="seg" id="cm-mode-seg"><button data-v="count" class="on">样本数</button><button data-v="row">行内比例</button></div></div>
+        <span class="small">行 = 真实标签，列 = 预测标签；对角线是预测正确的格子。</span>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="c-title"><h3>选中的格子</h3><span class="hint" id="rd-cm-pos">真实 4 → 预测 9</span></div>
+        <div class="kv">
+          <span class="k">这个格子里的样本数</span><span class="v big" id="rd-cm-count">—</span>
+          <span class="k">占“真实这一类”的比例</span><span class="v" id="rd-cm-share">—</span>
+          <span class="k">真实类召回率</span><span class="v" id="rd-cm-recall">—</span>
+          <span class="k">预测类精确率</span><span class="v" id="rd-cm-prec">—</span>
+          <span class="k">解释</span><span class="v" id="rd-cm-txt" style="font-family:var(--ui);white-space:normal;text-align:right;max-width:170px">—</span>
+        </div>
+        <div class="rule"></div>
+        <div class="kv">
+          <span class="k">整体准确率</span><span class="v big" id="rd-cm-acc">—</span>
+          <span class="k">错误样本数 / 测试数</span><span class="v" id="rd-cm-errors">—</span>
+          <span class="k">展平 · 逻辑回归</span><span class="v">5,000 训练</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>最常混淆的数字对</h3><span class="hint">真实 → 预测</span></div>
+        <div id="cm-pairs" class="digit-btns" style="gap:6px"></div>
+        <div class="small" style="margin-top:8px">点一个数字对，矩阵会跳到对应的格子。</div>
+      </div>
+      <div class="card">
+        <div class="c-title"><h3>错题本</h3><span class="hint">点一张看模型怎么想</span></div>
+        <div class="cv-holder hoverable"><canvas id="cv-errors" data-h="330"></canvas></div>
+        <div class="small" id="err-detail" style="margin-top:6px">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="c-title"><h3>自测：把这一章串起来</h3><span class="hint">先想再展开</span></div>
+    <div class="grid2 even" style="gap:0 22px">
+      <div>
+        <details class="qa"><summary>Q1. 为什么把 28×28 图像展平成 784 维向量会丢失空间信息？CNN 靠什么保留它？</summary>
+          <div class="ans">展平后，原来上下左右相邻的像素在向量里可能相隔很远；线性层给每个输入位置一个独立权重，不知道“邻域”这件事。卷积保持 [H,W] 排列，在局部 3×3 窗口上滑动并共享权重，因此保留并利用了局部空间结构。</div>
+        </details>
+        <details class="qa"><summary>Q2. Conv2d(3, 16, kernel_size=3, padding=1) 输入 [3,32,32]，输出形状和参数量是？</summary>
+          <div class="ans">输出形状 <b>[16, 32, 32]</b>（padding=1 保持 32×32）；参数量 3×16×3×3 + 16 = <b>448</b>。</div>
+        </details>
+        <details class="qa"><summary>Q3. MaxPool2d(2,2) 把 28×28 变成多少？它有多少可训练参数？</summary>
+          <div class="ans">每边减半：<b>14×14</b>；池化没有可训练参数（0 个）。反向传播时，最大池化只把梯度传给窗口里取到最大值的位置。</div>
+        </details>
+      </div>
+      <div>
+        <details class="qa"><summary>Q4. 为什么 MNIST 的全连接输入是 32×7×7，而 CIFAR-10 是 32×8×8？</summary>
+          <div class="ans">两者都做了两次 2×2 池化。MNIST 输入 28×28 → 14 → <b>7</b>，所以 32×7×7=1568 维；CIFAR-10 输入 32×32 → 16 → <b>8</b>，所以 32×8×8=2048 维。</div>
+        </details>
+        <details class="qa"><summary>Q5. 分类和回归在输出层、损失函数、评价指标上有什么不同？</summary>
+          <div class="ans">分类：最后一层输出 10 个 logits，损失用 CrossEntropyLoss，指标看准确率 / 混淆矩阵。旋转角度回归：最后一层输出 1 个实数，损失用 MSE（预测角度与真实角度），指标看 MAE / RMSE / R²。</div>
+        </details>
+        <details class="qa"><summary>Q6. 多模态房价模型为什么要把结构化特征和图像分支拼接？</summary>
+          <div class="ans">房价不只由外观决定；卧室数、浴室数、面积、城市等表格属性包含图像里没有的信息（notebook 中纯图像 CNN 的效果不好，测试 R² 甚至出现负值）。把图像分支的 128 维特征与表格分支的 32 维特征拼成 160 维，再经过融合层预测 log(房价)，模型可以同时利用视觉信息和结构化属性。</div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>数据口径：MNIST 样本与错误样本来自 MNIST 测试集；混淆矩阵与 Ridge 旋转回归为本页在对应子集上的复算（逻辑回归 5,000 训练 / 1,000 测试；Ridge α=1，3,000 训练 / 800 测试）。CIFAR-10 图片取自 <span class="mono">saved_models_cifar/test/</span> 的 32×32 缩略图。房价页为合成教学数据。notebook 的 CNN 训练与准确率未在本页运行。</div>
+  <div style="white-space:nowrap">键盘 <b class="mono">1–8</b> 切换章节 · 地址栏 <b class="mono">#4</b> 直达</div>
+</footer>
+</div><!-- /wrap -->
+
+<script id="cv-data" type="application/json">{"mnist": {"samples": [{"label": 0, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACw/f39/f+AcSYAAAAAAAAAAAAAAAAAAAAAAAqj/fz8/Pz9/PzaVQAAAAAAAAAAAAAAAAAAAAA8/P38/Pz8/fz8/Pw5BgAAAAAAAAAAAAAAAAAHsvz9/Pz8/P38/Pz8/XoAAAAAAAAAAAAAAAAAOfz8/fz8/Pz9/Pz8/P2nAAAAAAAAAAAAAAAAADn9/f/95C8AP7L9/f3//XcAAAAAAAAAAAAAAB3I/Pz93zQAAAA56fz8/fzWHAAAAAAAAAAAAABV/Pz8/acAAAAAAEvp/P38/FQAAAAAAAAAAAAAVfz8/P1KAAAAAAAAqfz9/PxjAAAAAAAAAAAAAKP8/Pz9GwAAAAAAAKn8/fz83wAAAAAAAAAAAADi/f39/xsAAAAAAACp/f/9/eEAAAAAAAAAAAAAsvz8/P0bAAAAAAAAevz9/PyRAAAAAAAAAAAAAFX8/Pz9iAAAAAAAADz8/fz83wAAAAAAAAAAAABV/Pz8/eA7CgAACorg/P38/NAAAAAAAAAAAAAAJt38/P38/LGMjbL8/Pz9/PxUAAAAAAAAAAAAAADG/f3//f39/f/9/f39//3EAAAAAAAAAAAAAAAAlvz8/fz8/Pz9/Pz8/P3fNAAAAAAAAAAAAAAAAA2b/P38/Pz8/fz8/PzkNAAAAAAAAAAAAAAAAAAAClTt/Pz8/P38/PmRLwAAAAAAAAAAAAAAAAAAAAAAMnBwgPz9/I1jAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 1, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXPz8WgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz6+vpnPQAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8+vr6/NI8AAAAAAAAAAAAAAAAAAAAAAAAAAAAWvr6+vz6ZAAAAAAAAAAAAAAAAAAAAAAAAAAAADT8/Pz+/PxaAAAAAAAAAAAAAAAAAAAAAAAAAAAfvvr6/Pr6+gAAAAAAAAAAAAAAAAAAAAAAAAAAACi++vz6+voAAAAAAAAAAAAAAAAAAAAAAAAAAAAAl/r8+vr6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAADL/vz8/NYfAAAAAAAAAAAAAAAAAAAAAAAAAAAAefz6+vr8lQAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8+vr6/JUAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/Pr6+vznUAAAAAAAAAAAAAAAAAAAAAAAAAAAAP78/Pz+/GQAAAAAAAAAAAAAAAAAAAAAAAAAAFL8+vr6/PqgFAAAAAAAAAAAAAAAAAAAAAAAAADK/Pr6+vz6+jEAAAAAAAAAAAAAAAAAAAAAAAAAKPz6+vr8+voxAAAAAAAAAAAAAAAAAAAAAAAAAADW/Pz8//z8MQAAAAAAAAAAAAAAAAAAAAAAAAAAM/r6+vz6vR0AAAAAAAAAAAAAAAAAAAAAAAAAABSg+vr8+mQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZvr6/PpkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 2, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAce7/1lohfX19KQAAAAAAAAAAAAAAAAAAAABt+P39/f38+f39/fqkagAAAAAAAAAAAAAAAAAAqP39/f39/f39/f39/fzxogAAAAAAAAAAAAAAo/z9/f39/f39/f39/f39/fyhAAAAAAAAAAAAAFX5/debm5ubm5uv/f39/f39+TAAAAAAAAAAAAAAmqIhAAAAAAAABzei3f39/f3tAAAAAAAAAAAAAAAAAAAAAAAAAAAAACrd/f390QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMv39/XsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABv9/f2fAAAAAAAAAAAAAFbExMTEWS8AAAAAAACA/f392wAAAAAAAAAAAHfZ/f39/f3rmw8AAAA35f39/XsAAAAAAAAAAAD4/f39/f39/f3IWRA45P39/f17AAAAAAAAAABX/P39/f39/f39/f3I5P39/f2eJgAAAAAAAAAAkP39/e7W1vb9/f39/f39/f39dQAAAAAAAAAAAO79/f1IAABL3P39/f39/f39/GYAAAAAAAAAAAB9/f39MRtGWur9/f39/f39/eMAAAAAAAAAAAAAc/39/f39/f39/f39/f3x6t8tAAAAAAAAAAAAAACo8Pb9/f39/f399JVuKAAAAAAAAAAAAAAAAAAAAABm/f39/f34lSEAAAAAAAAAAAAAAAAAAAAAAAAAAOTOe3t7HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 3, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE9t//39/f/9/ao/AAAAAAAAAAAAAAAAAAAAAGny/P38/Pz9/Pz8sAoAAAAAAAAAAAAAAAAAAADZ/Pz9/Pz8/fz8/P0jAAAAAAAAAAAAAAAAAAAA2fz8/fz8/P38/Pz9dwAAAAAAAAAAAAAAAAAAAJr8/P38/Pz9/Pz8/bMAAAAAAAAAAAAAAAAAAAA0s7MjIyOf/fz8/P2KAAAAAAAAAAAAAAAAAAAAAAAAECWM3f38/PyvCgAAAAAAAAAAAAAAAAAAAAAAAL/8/Pz9/Pz8kAAAAAAAAAAAAAAAAAAAAAAAtv3//f39//39/ZEAAAAAAAAAAAAAAAAAAAAAFcn8/fz8/P38/PzuSAAAAAAAAAAAAAAAAAAAABXJ/P38/Pz9/Pz8/ec0AAAAAAAAAAAAAAAAAAAAtfz9/Pz8v+j8/P38RwAAAAAAAAAAAAAgbS8AALb9/959AABJ/f3//UgAAAAAAAAAAAAAxfzoKgAus7QtAAAgz/z8/fxHAAAAAAAAAAAAAMT8/N05JSUlJSV41Pz8/P38RwAAAAAAAAAAAAAf0/z8/Pz8/fz8/P38/Pz90h8AAAAAAAAAAAAAALb9/f39/f/9/f3//f390BQAAAAAAAAAAAAAAAA5/Pz8/Pz9/Pz8/fz8/GgAAAAAAAAAAAAAAAAAC0eF4vz8/fz8/P38zUcAAAAAAAAAAAAAAAAAAAAAAB9sbP38/PxsbB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 4, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC9tXgAAAAAAAF6Bqm4PAAAAAAAAAAAAAAAAAH3o/NcAAAAAAF73/Pz9nwAAAAAAAAAAAAAAAACQ/PzsPgAAAABe9/z8/ec0AAAAAAAAAAAAAAAAkPz81wAAAAAAANn8/P3SHwAAAAAAAAAAAAAAAJD8/NcAAAAAAACa/Pz9swAAAAAAAAAAAAAAAACQ/PzXAAAAAAAAxfz8/TcAAAAAAAAAAAAAAAAGoPz81wAAAAAAY/L8/P0jAAAAAAAAAAAAAAAAJfz8/NcAAAAAAP38/Pz9IwAAAAAAAAAAAAAAAGP9/f3oLwAAY/3//f39/yMAAAAAAAAAAAAAAD/y/Pz8/Oja2fL8/fz8/P0jAAAAAAAAAAAAAABJ/Pz8/Pz8/fz8/P38/Pz9IwAAAAAAAAAAAAAASfz8/Pz8/P38/Pz9/Pz8/SMAAAAAAAAAAAAAAEn9/f39/f3//f39//39/f8jAAAAAAAAAAAAAAA0vvz8/Pz8tLPn/P38/Pz9IwAAAAAAAAAAAAAAAAua19fXhAAAM0f9/Pz8/SMAAAAAAAAAAAAAAAAAAAAAAAAAAABU/fz8/P0jAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/9/f3/IwAAAAAAAAAAAAAAAAAAAAAAAAAAAACA/Pz8/SMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8Px/P04AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtfz9YQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 5, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP///////////4AAAAAAAAAAAAAAAAAAAAAAv///////////////QAAAAAAAAAAAAAAAAAAAAP///////////////4AAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAA/////0CAgP//////AAAAAAAAAAAAAAAAAAAAAL///78AAAAAAECAQAAAAAAAAAAAAAAAAAAAAACA////gICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////gAAAAAAAAAAAAAAAAAAAAAAAAAD///////////+/AAAAAAAAAAAAAAAAAAAAAAAA/////////////78AAAAAAAAAAAAAAAAAAAAAAID/////////////AAAAAAAAAAAAAAAAAAAAAAAAgIBAAABAv////78AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC/////AAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAP///wAAAAAAAAAAAAAAQP///4BAAAAAAAAAAED///8AAAAAAAAAAAAAAAD///////+AQAAAAID///+AAAAAAAAAAAAAAAAAQL//////////////////AAAAAAAAAAAAAAAAAABAv///////////////vwAAAAAAAAAAAAAAAAAAAACA////////////QAAAAAAAAAAAAAAAAAAAAAAAAABAgP////+AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 6, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ//+9gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACrj9/fULAAAAAAAAAAAAAAAAAAAAAAAAAAAAFbv9/f39mgAAAAAAAAAAAAAAAAAAAAAAAAAAAEf9/f39/IYAAAAAAAAAAAAAAAAAAAAAAAAAAD3p/f391X4AAAAAAAAAAAAAAAAAAAAAAAAAABzp/f39/YsAAAAAAAAAAAAAAAAAAAAAAAAAAAB8/f39/acDAAAOi4tEAAAAAAAAAAAAAAAAAAAc0/39/cEJAC2B6P398cAcAAAAAAAAAAAAAAAAa/39/f1XADPe/f39/f39agAAAAAAAAAAAAAAEfn9/f12FlP0/f39/f39/ZkFAAAAAAAAAAAAABH9/f3bJUj9/f39/Kpy/f39DwAAAAAAAAAAAAAR/f39yzfv/f391ost4P39/Q8AAAAAAAAAAAAAIf39/WKL/f39/IsTgP39/Y4EAAAAAAAAAAAAALT9/f3iv/39/fUt2v39/eM6AAAAAAAAAAAAAACa/f39/f39/f374P39/f2pAAAAAAAAAAAAAAAAEf39/f39/f39/f39/f24EAAAAAAAAAAAAAAAABH9/f39/f39/f39/eOpEAAAAAAAAAAAAAAAAAAR/f39/f39/f39/e46AAAAAAAAAAAAAAAAAAAAAQ+Y/f39/f3ls3QOAAAAAAAAAAAAAAAAAAAAAAAADFl5ollZPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 7, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOMJ2MA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAADz7/v7Xa19fXzoAAAAAAAAAAAAAAAAAAAAAAAAAKPX+//7+/v779fW9jbeNIwAAAAAAAAAAAAAAAAAyo6v1/v7+/v7+/v7+/tkAAAAAAAAAAAAAAAAAAAAASuTk5LzjleL+/v71CgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKof7+9x0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAHPb+/vgnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGT+/v6wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALf/v7+jAAAAAAAAAAAAAAAAAAAAAAAAAAAAABZ/v7+/kwAAAAAAAAAAAAAAAAAAAAAAAAAAFB13f7+/v54AAAAAAAAAAAAAAAAAAAAHlySv/r+/v7+/v7+jAAAAAAAAAAAAAAAAAAAh+z+/v7+/v7+/v6mPiIAAAAAAAAAAAAAAAAAAE71/v7+/v7+/v7IDAAAAAAAAAAAAAAAAAAAAAAAUfX+sEm6/v71MgAAAAAAAAAAAAAAAAAAAAAAAABIaA8AZP7+3wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKn+/t8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADL/v7fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdP7+nQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACl/iIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 8, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwYGD//f39mQAAAAAAAAAAAAAAAAAAAAAAFFy+3fv7/fv7+/u/qhAAAAAAAAAAAAAAAAAAcM39+/v7+/37+/v7/fu8EAAAAAAAAAAAAAAAcPj7/fv7+/v9+/v7+/37+7kYAAAAAAAAAAAAFM37+/37+/v7/fv7+/v9+/v7XgAAAAAAAAAAJNb9/f3//c0TAAAAULb9//39gQAAAAAAAAAAAGD7+/v7/fvcMwwAAABU+/37nAgAAAAAAAAAAABg+/v7+/37+/utABB/7PvNfj8AAAAAAAAAAAAADMX7+/v9+/v7+9/h++u8EwAAAAAAAAAAAAAAAABHrdPB/fv7+/v9+/u8AAAAAAAAAAAAAAAAAAAAAAAAAJ/m/f39//391SQAAAAAAAAAAAAAAAAAAAAAAAAgxfv7+/37+/vUAAAAAAAAAAAAAAAAAAAAAABQ/fv72379+/v7+1AAAAAAAAAAAAAAAAAAAAAQtf372yoAcvv7+/u2EAAAAAAAAAAAAAAAAAAAQPv95y8AACTU+/v7/aEAAAAAAAAAAAAAAAAAMOr9/z8AAAAAIP39/f/dAAAAAAAAAAAAAAAAAG/4+/3NbyAgIDz7+/v9yAAAAAAAAAAAAAAAAAAA3fv9+/v7+/37+/v7zR8AAAAAAAAAAAAAAAAAAEPk/fv7+/v9+/vEvBMAAAAAAAAAAAAAAAAAAAAAO/37+/v7medeDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 9, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh2/FzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF+R+/7+/qcFAAAAAAAAAAAAAAAAAAAAAAAAAACu/v7+/v7+2JAAAAAAAAAAAAAAAAAAAAAAAAR//f7+9Lir/v6NAAAAAAAAAAAAAAAAAAAAAAAO/v7+vUMAkf5uCwAAAAAAAAAAAAAAAAAAAAAAFv7++i0AApf+1RQAAAAAAAAAAAAAAAAAAAAAAJj+/qQAABz+/v5pAAAAAAAAAAAAAAAAAAAAAABd/v79awBY/v7+qwAAAAAAAAAAAAAAAAAAAAAADv7+/vfk9f7+/qsAAAAAAAAAAAAAAAAAAAAAAAMw+v7+/v7+/v6GAAAAAAAAAAAAAAAAAAAAAAAAAH/O9v7+/v7rGwAAAAAAAAAAAAAAAAAAAAAAAAAAAEl5//7+lwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMf7+/pcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADH+/v7JEQAAAAAAAAAAAAAAAAAAAACRYwAAAAAx/v7+xhAAAAAAAAAAAAAAAAAAAAAx9P3doVRUv//+/qQFAAAAAAAAAAAAAAAAAAAAOP7+/v7+/v7+/v52AAAAAAAAAAAAAAAAAAAAAC/x/v7+/v7+/v6mBAAAAAAAAAAAAAAAAAAAAAAAVPb+/v7+7+qbMQAAAAAAAAAAAAAAAAAAAAAAAABGdbD+jiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}], "errors": [{"index": 8, "true": 5, "pred": 6, "top": [[6, 0.9985], [4, 0.0013], [0, 0.0001]], "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAES8vLxCBVS8AAAAAAAAAAAAAAAAAAAAAAABLmdn9/f3X9v39AAAAAAAAAAAAAAAAAAAAI470/P39/f39/f39/QAAAAAAAAAAAAAAAAAAAD/9/f39/f391aqqqqoAAAAAAAAAAAAAABSESAA57uPuqHxFFAsAAAAAAAAAAAAAAAAAAAvO/U4AACAAHgIAAAAAAAAAAAAAAAAAAAAAAAax/YQKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyF/ekPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABc/d8cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlv2uAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOr99n8xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//f39+5NbeVUqKlUcAAAAAAAAAAAAAAAAAAAAi/39/f39/f39/f396KgAAAAAAAAAAAAAAAAAAAM12t77/f39/f39/f38fAAAAAAAAAAAAAAAAAAAAAAAQ0jI/f39/f39/a8AAAAAAAAAAAAAAAAAAAAAAAAAeP35mDOk/f2vAAAAAAAAAAAAAAAAAAAAAAAAADL9/f28/P39lAAAAAAAAAAAAAAAAAAAAAAAAAAJp/39/f36rwsAAAAAAAAAAAAAAAAAAAAAAAAAABe05/3dgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF2VFgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"index": 33, "true": 4, "pred": 0, "top": [[0, 0.5784], [6, 0.2867], [5, 0.1135]], "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAu7BMAAAAAAAAAAAAABYEAAAAAAAAAAAAAAAAAIn+cQAAAAAAAAAAAACGiwAAAAAAAAAAAAAAAABs/nEAAAAAAAAAAABF+P4AAAAAAAAAAAAAAAAA1f5xAAAAAAAAAAAAhf7MAAAAAAAAAAAAAAAALPD+cQAAAAAAAAAAAMr+TgAAAAAAAAAAAAAAAGX+/mYAAAAAAAAAAAfP9RAAAAAAAAAAAAAAAAzY/q0AAAAAAAAAAABW/pkAAAAAAAAAAAAAAACb/v4vAAAAAAAAAAAAuP6ZAAAAAAAAAAAAAABO8P7eCAAAAAAAAAAAD87+mQAAAAAAAAAAAAAOy/7+MAAAAAAAAAAAADD+/jYAAAAAAAAAAAAAJP7+rQMAAAAAAAAAAAAw/v4jAAAAAAAAAAAAR8z+2hkAAQwMDAcMDAEAMP6tAQAAAAAAAAAAAJb+/uGUlJf+/v/N/v5aDXb+nQAAAAAAAAAAAADp/v7+/v7+/v7+2uHT/svg/jUAAAAAAAAAAAAAa/7+4Mm9vXtHRxEbB0Wy/s8PAAAAAAAAAAAAAAQ1NRwKAAAAAAAAAAAAlP6WAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUjCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"index": 66, "true": 6, "pred": 2, "top": [[2, 0.5288], [7, 0.4571], [6, 0.0069]], "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJlkwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo/K8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1fyEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFk/qPAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUPxiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKXdDgAAAAAAAAAUEwAAAAAAAAAAAAAAAAAAAErzbgAAAAAAAAp/7OytAAAAAAAAAAAAAAAAAACXxQAAAAAAADzs/Pz8+D0AAAAAAAAAAAAAAAAA8qMAAAAAAAvH/KhC1PlFAAAAAAAAAAAAAAAALOMMAAAAAACx/KYCAMbxAAAAAAAAAAAAAAAAAKLZAAAAAAA//8kTAACX8gAAAAAAAAAAAAAAAADRlQAAAAAAu/1NAAAAxqQAAAAAAAAAAAAAAAAA0bsAAAAAANziDQAALvODAAAAAAAAAAAAAAAAANF5AAAAACnt0wAADM78GgAAAAAAAAAAAAAAAADRwAAAAABO/G8AAHf8qggAAAAAAAAAAAAAAAAA0eYAAAAATvxvAE/6/DcAAAAAAAAAAAAAAAAAAGn6hAAAAE78pCjd7TwFAAAAAAAAAAAAAAAAAAAAr+eaDQBh/P38/HkAAAAAAAAAAAAAAAAAAAAAAFzi/MG77Pz9/PxXAAAAAAAAAAAAAAAAAAAAAAAALo7z/NuOnd9kAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"index": 77, "true": 2, "pred": 7, "top": [[7, 0.7275], [2, 0.1142], [9, 0.1075]], "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQlgIyMjDoQAAAAAAAAAAAAAAAAAAAAAAAAL3bC/f39/f3911AAAAAAAAAAAAAAAAAAAAAAZsb95ZshFBQqfPv3ogAAAAAAAAAAAAAAAAAAP+zzaQYAAAAAAABp/fQzAAAAAAAAAAAAAAAAAPL9fgAAAAAAAAAABcf9SAAAAAAAAAAAAAAAAAD//XIAAAAAAAAAAADA/UgAAAAAAAAAAAAAAAAAZ0ATAAAAAAAAAAAj9OMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/2JAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeP2OAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARf3VGwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeOa3HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWoPq0AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwv3PTxAgAAAAAAAAEi8AAAAAAAAAAAAAAAANmvr9/f3p69/k5OTJgerzAAAAAAAAAAAAAAAARf2CU1NTU0WNj5pb1o/l/QAAAAAAAAAAAAAAAAQkEwAAAAAAAAAAAA8AFyQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"index": 92, "true": 9, "pred": 4, "top": [[4, 0.511], [9, 0.28], [8, 0.0666]], "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGdPPg9jsAH3kCAAAAAAAAAAAAAAAAAAAAAAAClb9fCJ4ZEdvkFQAAAAAAAAAAAAAAAAAAAAAOrZU4AAA9BcbkLAAAAAAAAAAAAAAAAAAAAAAAVsgZAAAAAELLSwAAAAAAAAAAAAAAAAAAAAAAAH2KAAAAACvz5i4AAAAAAAAAAAAAAAAAAAAAAIvJBgAAAACV/FQAAAAAAAAAAAAAAAAAAAAAAFjkCgAAABKY/YsAAAAAAAAAAAAAAAAAAAAAAAThYAAAAkTC4G4AAAAAAAAAAAAAAAAAAAAAAAAx5RQcPJf/+UcAAAAAAAAAAAAAAAAAAAAAAAAAKfnO/d3O9soAAAAAAAAAAAAAAAAAAAAAAAAAAABqxHsQh/aOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbv7GBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHfrtGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9vSGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHD0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAED0fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7ppAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADT3gkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA030AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGFoCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"index": 119, "true": 2, "pred": 9, "top": [[9, 0.5352], [2, 0.2375], [8, 0.184]], "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyk/sUGAAAAAAAAAAAAAAAAAAAAAAAAAADVjbPytN/+xHkAAAAAAAAAAAAAAAAAAAAAABfI/v///u3s7vX5oQAAAAAAAAAAAAAAAAAAAEDm/v7+z1caGRsx79YAAAAAAAAAAAAAAAAAACXh/v74gAcAAAAARP66BQAAAAAAAAAAAAAAAALB/v7+UgAAAAAAAEf+7x4AAAAAAAAAAAAAAAAy/v74UAIAAAAAAACd/tYAAAAAAAAAAAAAAAAAMv7+owAAAAAAAAAX2P5/AAAAAAAAAAAAAAAAAARKlQUAAAAAAAAAhP7fFQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbn+mQAAAAAAAAAAAAAAAAAAAAAAAAAAABEgWnz+/mUAAAAAAAAAAAAAAAAAAAAAAAAAABGu6v7+/uINAAAAAAAAAAAAAAAAAAAAAAAAAJX6/v7+/v67AAAAAAAAAAAAAAAAAAAAAAAAAFb9/v7+/v7+6CsAAAAAAAAAAAAAAAAAAAAAAAn8/t/+/v7MX/zGAAAAAAAAAAAAAAAAAAAAAAAJ/v7+/v7hHwD25xQAAAAAAAAAAAAAAAAAAAAACf7+/v6nFQAA9v5RAAAAAAAAAAAAAAAAAAAAAAXQ/viFCQAAAK7+nAAAAAAAAAAAAAAAAAAAAAAAFZY2AAAAAACU+VkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"index": 124, "true": 7, "pred": 4, "top": [[4, 0.9068], [9, 0.08], [7, 0.0127]], "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJdgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/6S4AAAAAAAAAAAAAAAAAACuIEQAAAAAAAAAA8P2FCgAAAAAAAAAAAAAAEmvq/aAAAAAAAAAAAEv9/aoyGgAAAAAAAB5Undz9/f3bAAAAAAAAAAAEtfz99fDq0NeCgpPx/f39/f39iwAAAAAAAAAAAACD6v39/f39/f39/azp/f36cw4AAAAAAAAAAAAAADmQ7ufU/fr6mVa39f35OgAAAAAAAAAAAAAAAAAAAAAAOlhGRgJz/f39dwAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwf396g4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAKv397TwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKX98WwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABH6/XkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACH/f13AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAy+/39agAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD9n9/ToAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXP/fYOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1/f2lAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANf39TAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABPG9DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEicAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"index": 126, "true": 0, "pred": 3, "top": [[3, 0.7273], [0, 0.1363], [2, 0.0691]], "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYp3879FXAAAAAAAAAAAAAAAAAAAAAAAAAABH2P7+/v7++l0AAAAAAAAAAAAAAAAAAAAAAAANv/vHiz09rf+NHQAAAAAAAAAAAAAAAAAAAABHv/7xAAAAABCv/tccAAAAAAAAAAAAAAAAAAAIz/7iYQAAAAAADL3+1WcAAAAAAAAAAAAAAAAAvKj+UgAAAAAAAABK/v7WZAAAAAAAAAAAAAAAAOv+5i8AAAAAAAAAAUr5/v2FAAAAAAAAAAAAAGr85DYAAAAAAAAAAAAAwf7+1QAAAAAAAAAAAAB2/rIAAAAAAAAAAAAAABS+/vdOAAAAAAAAAAAAwf5OAAAAAAAAAAAAAAAAVP7+xQAAAAAAAAAAAHb+KQAAAAAAAAAAAAAAAEv5/uwNAAAAAAAAAAB2/ngAAAAAAAAAAAAAAAAAxf7+eQAAAAAAAAAAdv6yAAAAAAAAAAAAAAAAAD/+/rsAAAAAAAAAAAbssgAAAAAAAAAAAAAAAAA//vZFAAAAAAAAAAAA68sUAAAAAAAAAAAAAAAcyP7wJgAAAAAAAAAAAGfTbT8/Pz8dPx0/Pz/C2v7+7hkAAAAAAAAAAAAAF2nx/v7+1v7W/v7+/v70dEUAAAAAAAAAAAAAAAAAQbLq6rnQ6urqpmBgSQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"index": 149, "true": 2, "pred": 9, "top": [[9, 0.5253], [8, 0.374], [4, 0.0294]], "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABM7dphAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIIvg/MEmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEbt8hsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAU/tIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADVeQAAAAAAAAAAAAAAAAAAAAAAAAAbcrCfSxAr4SgAAAAAAAAAAAAAAAAAAAAAAA1i8PHd4f7lyKoAAAAAAAAAAAAAAAAAAAAAAABOqIAeAAZN/v66HwAAAAAAAAAAAAAAAAAAAAA78EsAAAAAWf7c+Oc3AAAAAAAAAAAAAAAAAAAAx80NAAAASeTNF07d9igAAAAAAAAAAAAAAAAAAKtsAAAAHuPcGAAAJN3XHgAAAAAAAAAAAAAAAAA1300AS9fLJAAAAAAk3dcLAAAAAAAAAAAAAAAAAIH9q/fdGgAAAAAAACTxswkAAAAAAAAAAAAAAAAMv9FgDgAAAAAAAAAAR/PQBwAAAAAAAAAAAAAAAAgGAAAAAAAAAAAAAAAp9boCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFr7bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAb/tRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}], "accuracy": 0.889, "confusion": [[82, 0, 1, 1, 0, 0, 1, 0, 0, 0], [0, 125, 0, 0, 0, 0, 1, 0, 0, 0], [0, 1, 98, 2, 0, 1, 1, 4, 6, 3], [1, 0, 2, 93, 0, 6, 1, 1, 3, 0], [1, 1, 1, 0, 98, 0, 1, 0, 1, 7], [2, 0, 1, 2, 2, 72, 1, 2, 4, 1], [3, 0, 2, 0, 1, 2, 78, 1, 0, 0], [0, 2, 6, 1, 1, 0, 0, 85, 0, 4], [0, 0, 0, 4, 2, 3, 0, 3, 76, 1], [0, 0, 0, 1, 5, 1, 0, 5, 0, 82]], "precision": [0.9213, 0.969, 0.8829, 0.8942, 0.8991, 0.8471, 0.9286, 0.8416, 0.8444, 0.8367], "recall": [0.9647, 0.9921, 0.8448, 0.8692, 0.8909, 0.8276, 0.8966, 0.8586, 0.8539, 0.8723], "f1": [0.9425, 0.9804, 0.8634, 0.8815, 0.895, 0.8372, 0.9123, 0.85, 0.8492, 0.8542], "error_count": 111, "test_size": 1000, "train_size": 5000}, "cifar": [{"name": "benz", "label": "automobile", "img": "i0Vfo09mt1hsyWJz02Z1x15uv1lsvVpsv19xxGV3zG191nSC5XyH8oOM+oaO+YWM9YCJ7H2G5HiF2XKBzmx8wmV4uWB0sFtwrFlup1drpVVqqlhts15wwmh40nOB3HqG2Wl27HiC+ICJ+X2F9nmB9HuE9IKK9oWM94iO9YeP8IWO7IOM5H6L23iGz3CBwmd7t2F2sV50rV1zqlxyr15zt2N3wGl7yG6AznOC03eE2HqH3H2J236K2X2L0niGx3CA/7Gy/56g/oqQ+4eN+4uR/46U/46U/4mQ9oCK5nWD1W19y2d5wWN2vmJ2v2V5zXCD1HWG03aF3HyJ43+M5YGN5YGN4oGN2n2Kz3eFyHSEv3CCs2t+qWd8oWF4mWB2k151/bO0/ZSZ/Y2R/5eb/56i/Z6h9I+U33uDyWhyr1llkk1cekRUaT9RYz1RZD9Se0xdwnGB64eU1X2MznuLxneIwHSFuXGEsm6Br22ArGx/q26Aqm+CrHGErnWHq3SGrHaI/Zaa/pGW/ZOX2oGJuXJ9vW9+hUxiXDRFOSk9HiE5Ch46AB07ABw5ABs5ABs5ABg2CBw5WEVewniKv3aIvneJwXyNwn6PwoCQw4GRwoKRwYORv4OSvYOSuoOQtH+Ms3+M/o2T/IeN+IaNrWBucz1OjUVUhVNxCCRFABo3Ahk2BBcwBxQsBxQsBRMrCBMoCxYpYD1ROTBIZEth8Zeh55Sf4ZOe25Kc2pKd2JOe1ZSf0pSgzpKezJOfyZKdyJSex5ah9XuE6HN+12h3tF9uTzhOUjRGfU9rER45Bg4iBAsbAQcVBAgWAg0gAA8kBxswEiQ2HxgpXj1QOitCpWt6k2Nvn2h04pei2ZSf2Zah2Jmk15yn152o2aKr2qav16ew16iwwWJ0t19zqmB1mFZrSjNJTDRJX0FcBhAkBQsaAAgUAQcUAwkWAQgVAw4bBRotCRUmAQcWBQscIRwvSy9BVD9QfWBuzpSiw5CexpShxZWjxpilyJyoyqCszKaxzaq0z6y1ikpko15z6YqV87e9k29/OCpBWEJeBxAhAAUPAgkWAQcTAwcSAQYRAw4ZBREfAwoZBgwcBhInBw4kDg0fXD9QroicuJCgvJSjuJWlt5amt5emuZqpuJyrt5yru6GuvaOwoFhxn1dqqE9k7q61xaavPy1ESz5cDBQlAAUOAwkUAwgVAgcTAwoYAQoaAAYWAAANAAYXBBUtHypDTU1mjnuUqYmjlICcpI2iuJmptJiqtZqqtJqrsZmqrJanq5SkrJemuWV8oVdqlEpfdj1QAAked01bYUJdCRQnAAQPAAYUAAUTAAIQAAQTBQsdFh0vMDZNTlVxbXCQeXyghn2gpYiip4iiooWhjH6dlYihsZmsrpusrJmrqpenp5WlppWlqJel02p7sVZodDlKoFFibDZDoltjh1hxDx02Bw0dDxcrHSU7MjlURk1tZmqMdXuffYKof4OqfoGlfn+ib3aceHOXrYigto6kroyklYWikYOesJCirZeop5mqqJmqqZurq52s94CJ6HJ9ZTA9tlhp6nOBwGt5eVl5VF6GW2GKYmuVanafb3ukZHKeaG+ZfXyfdXqed3qffX+igYKkhoWldXyhc3Wbr46lu5Sqs5OpoIymmoWfu5GitJyrp5qrq5ysq56u+oqR/4aPgT9JkkVT2WRx13B/qmWBZlmBZnCZanCabHGYaXGYZ3GZXmuWb3GZjISkf4GkfYGlg4OmhoWmioioe4Ckdnqer5Sss5eusZauoJGqopGpvJqpsaGwrqOzsKSz94WM/nyEs1RcXicvzlxoy2FwxG6E0XmQlnGSbnedcnWbdXabdneedHeeaG+ZeXeel4yqhIangoWoh4epiompjoyrgISmf4Cir5mxr5qwr5uxn5GqqpuvoI6bppurqp+u+YKK9XZ962x0SR0jnUZR0F9t0G5975Kfr2qOgW6XeX6idXied3mgeXqheXuhb3Scf36jmpKvh4qqh4mqiouqjYysj4+tgoami4mor560saC0q5ywuKu+eWNsin+Ppp6v+oeO8nmB83F6qE9an1ZhzmBtvV1r8p+pkmiQbV+MenSbfoGmeXuieXyie32ke32jcnefhIWnmJSwiYuqi4urjo6ujo6tkpGuh4mompavtam7saS2yrrKlIOLbmNxqqO2+YOL83uE53J85Gx4xVdhvVhltVZivHCJfm2ac3CZbGqUeHmgfYGmd3yheX+ken+leX6kdHqhioqslpSxjI6tj46ukZCuk5OulZOvkpCsta7AvrTD2MjVlYSPY1hlqKGz83yG7nmC5HB81mZ0xldju1FbpE5bWS08cGiTaGuXcnikbnOfeHyifIGmd32keX6ken+le3+le3+lkpGwlZWxkI+ukpKulZSvmJSwm5ewrqe8zcXR5drjk4SPfXF+q6O14216429832571GZ0xVxqu1BaoUpWORQZWkprWVqITU5pbXGSdnmlfH+mfYGlfH+lfH+lfYCmfoCmhYWnlZSxlJOwlJKul5SvoJqzpJ20raa6yMHN5t3lx7jFtKSynZOk1mNz2Gd22Gl402Z2y2Fxv1dltE9YORohLyU6dmaRKykvT1BSWFpqaWqPfn2nf4CmfoCmf4Cmg4Kmh4Wnj4qrlZCumJOvm5WvfIGfpp61tKzAz8jWxr7HgHV/gHSChX2Nz2Jyz2Jz02Z22G181Wt6xmFxvlRhYi03DgwZg2mSV0xmCgsNLi8xWVpgbWuIeXKdgHylgH2ihIClioWnjomplI2rmpKuopm0oJu3raW8mpKlaWJtMy81GRgdPzpElo+hzmNz0WZ223B/23B/0mp5y2Z2xF1sfjlGBgUQaExrjW+YJCApLyw2JyYrSkpMW1ZpfW+Yf3afg3qhioKklIqsnpW0o5m2mpCqeHCDUEpVJiIoFhMWJyQqExIWXlZfoJao1Gp71Gp51mt712591W19y2Z3wV1vkERVDgcRTDRKnXOda1JwDQsQAAABDQoOQUNEVk1cgWmThXWgkIKqiHycbGN6TUVUKSQsLCIrV0hUMC0zIyElGRgcISAjsKGul4yc0md302h502l51Wx81m5+yGN1w2BxpE9gHQ4YOCIxmmuQlWyUeV5/SkBRNSo2RjpJblt7jGyXfWOHRDpNJyEoFxIWFxQXHBkdRjhGZVdpLywzFxcaBQYHcmhxtqW1kIaXz2R2zWN10GZ302p7zmd4xWByxWBxs1ZmMRgiJRMdmWSCnGyPmnCalHahjHWejG+YmnSei2eJLiQtFxQXKiQrLSgxKSYtIh8lOzZCPDZCJCAoFxUZIiAjg3eEmo6dlIqby2F0yF9zx19yyGBzyWN1yWJzwl5tvVlpRyArGwkQilVtr3WXfVZ0jWOCn3WYnneZoXeXNicxIR4mLSgzKSUvHhshFRMYFRMZKiQsLigxGRYdKSQrZlpokYSUk4eYkoeaymF0w11ww1xvyGFzy2R1xl9vv1xrwlttajE8FwMJeEVam154VC48n2uGqneVsICgPy46AAAAHxcfHRYeBQUHBgYHGRYdHhsiJiEoHRkePDY/YlhpdWt+ioCSjYOXkIWZwVtvwFtvx2Bzy2R1zWV2zWV2xV9vwV1usFJhUSYyPCUzcjtJYDxRlmiHn2+NoHSTRTRBFRAUHxgfGBMYDw0PEA8RFhMZGhUbLycxUUdWbGR1eXKFhX6QjYOWioCTjYKWuVZqvlltxV9yymN1z2Z4y2R1yWJzw19wu1lpnExdLCU7NCIzWkBchGeRjmuTkG2TnnqhiGyLLyYwFREWGBIYIBggNSo3TUFSXlVna2R2fXWIiICUioKViICUhX2Sh36UuVZrwl1xyGJ1xl9xyWFzyWR2yGR2wV9xtFhqslRlcUJbNS5JPy1DUz9bZE9wcFuAeGSHTTxSLCAvNyo8QTVJUERZW1FmZFtxb2h9gHiNh3+UhX2Tg3uRhHySg3uSg3qSw15yx2J1yWJ1xF5xxmByymJ1x2N1v19yuV1wsVhrpFJlWEFdTz5bUDpSTDdNSzlPSDhNRjhOTkJaU0lhWFJpYVtyaWN6c2uDgHiPh3+WhHyTgXmQgHiPgnmQgHiPf3eO"}, {"name": "stork", "label": "bird", "img": "cZrDdZ3GeZ/He6HGfqLIgKPJgqXMg6bMg6fMg6nOhKjPg6nRhqrQhqvQiK3QjK7Pk7DQlq/SlLDRkrHSj7HSj6/RjKzQja7Sja3Si63Sia3RiazQh63RiKrRiKnQhqnOcJvFdJ3HdZ/Jd6HIeqHJfKPMf6TQgaXOgKjOg6jPhanRhavPh6zPiqzTjq3RlLHRnLLSnrLSnLPRmrLRlrHQlLHRlrPUjKrPjK3Sjq7Ti63Sia3QhqzRhKrRgqrQganPcJvDdJ3HdZ7Jd6DJeaHKfKPLf6TNgKXOf6jNg6jPhanQhqvRiK7Riq3Sja/RlLHRm7LRnLTQnbPSnbPSlq/PqrnI1tXRzNbgk7HSjK3RjK3Siq3RiK3RhazThKnRgqfPcZvBdJ7GeJ7JeqDJe6PJfaTLgKbMgqfMg6nNharPhqvPh6zRiK3Tiq7Rja7RkK/SlLLRlbLQlbHQl7XUhJ66kpKYxrmvvKuRxNPbgavUja/Ri67Sia3ShqzShqrRhKjPdJvEd57He5/Ke6LHfaTKgKXMgafNg6nOharOhqvOh6zRiKzSiq3Qi67Qja3Sjq7Tj67Tj7DUjq/QkrTVgJm1pqWjv6WWrYJmzIpvrLTLhLDYjK3Qi67TiazTh6vShqrPeJ3Ee6DHfaLIf6TJgqXKg6bKhafNhqnNh6rOiKvPiq3Ri6zTja3Rja3Sja3Sjq7Tj7DUj7DSjbHPkLTWhaPEuLm75tTHjpWqjGJiumVOrK/BhbPajKzPi67TiqzRh6vQfZ7Af6HDgKPGhaPIh6bFhqfIhqfJiKnLiarNiqvNi6zQjK7Pja7Qjq/Rjq/Rj7DRj7HQkLDQj7DQj7DSjrDUlJ+r7+/mpL7djrPXhHWGqlM/q6Kri7XZjazQjK3QiqzPgZ67haC/iKPDjKXBjKfFiafFiqnGi6rHi6rJjKvLjq3MkK/Lka/QkLDPkbDQkbDOkrHPkrHRkrHRkLDQj7PTjqK36ObcsMDVlKrLmLndiI2ll1VKo5ebjbHTja3MjK3PiZyyjaC6j6K7j6S+jqbCjqW/jajCjqvFjqrIjqrKka3Lka7Mkq/Okq/Qk7DQlLHRlLHRlLLQlLLPkbHQi6rMprC99PHkrL/Vka7Olq/Ol7jZiqXFk4OCm6q8i6/Sjq7OkZunk5+zk6K1kaO5kqa+kaW5kKbAkqjCkanFkavHk63Mkq7Nkq/LlLHMlLHMlbLRlbLRk7HQjqzNlK7MwszT6ePZ9/LoorvRkLDPkrPRkK/OkLPRkLXXka7Mj7DPjq7QmJidm52plZ6olaKzlKS4j6Gzkqa8kqa5k6i/k6rFlazJlKzHlK7JlrDMlK/Nj6zMjqrLlbDLtcPU4eTi+PLn+vHj7uzklrTOk7DSk7HSkLHPkLHMka/OkLHQkLDPj6/RkpCDlpaXjZSRlJ6lk6GtjZ6qk6a4kaKzl6a2lqi9lqjAma3ElKnAk6nCnbLMrb/Sx9Pc6Ono/fnz/Pvx9/Pq/fbp3OHckK3JlrLRlLLOk7LOk7LPkrHPk7LPkrHPka/PgoFehol2hIl7jZWRi5iai5qhlaWwkp6lkp+lm6q2orPBkJysr7nB1tnd6Ofm9/Pr/frw+vny+vj0/Pz39/Xt/vjpzdTXkqvKl7PMl7LLmLLOlbDOlbHOlrPOlbHQlLDPdndHdXhSen5efoZwf4p8iJSPjpyZhpKFl6CYhI+TQkdPfH5/7eji7+ng8uzj8u3k8+7m9PLs+PXw/Pv1+fbs9O/ct8DLlqvJmrHKnLLNnbHNl6/Kl7PNmLPQmLLRl7DQZ202YGcyaXM/b3hMcX1We4dsfotyf4trUldKDxEScG1s5+Pa5eDa6eTd7ujh8Orj8Onj9vHs+fXw+vbu8Ova0c/Ho7THm6zGna/JoLPNnbDImq/FnLPOnbPPnrLNm7LOYWUoWl8lYGguaXI5a3VBbHdLeYdWQkouAAAALS81yMbH3NbT3NXQ5t7Y6eLb7+bg9+zm8uni3tXO8e3ivMG/o6++oLLEnq/FoLHJobHJm63CnbDIoLPOorPNorPOoLPNamgoZGQkYmYra3A2aW82cXk+XWg2IiYnBwsaFxomKy41RkhMW1pdZmNjdG9uf3t4paCbrqSZ5d7PxcnEmKOvn66+orLEoK/EorHHn6/DmqzCoLPLobTNobTNobTNorPNZ2clZ2coZ2kuam4vcnY0OjwjCQoUDBQhBg4UBwsRAAQHAAAEAAAAAAAEAwQJCgoLZF9Z3NPEycW5lJeUoKSmpKyzqLDApa6+oq+9na26oK/DpLTLpLTNo7TOorLMobLMXl8iX2EjW2Aia3EtRkgmAgQOCAoUAAEHAAADBAkKEBITICIiPD87Y2NeeHJttqyj6d7Kr6eJhohok5N0nZmGoqWhoqiooaWin6WmnKesoq67pbPKpLTLorLJobLIobLHX14dVVcZWV4cXF4pBwgMAAIHBggKKSwpPDw4U1BKXVdOa2VahX93gnpujYBz49zOl5VobG4yf4FFhIJLi4lakpJxlZR1lJNyk5N3mJyMoKapoq22oqy5oKu4oKq5n6m2UlISQkgPXWMgQ0QiAAAEFhgaU1RQb2tXbmhYcm1TZV8/TjotcWlFendIiYdmpoxlgng5cHEqdXUxdnc2fHw+fXxDgH9HgH9GhINJjIxYlJR1mZV/mpaFlZSAk5J+kI96S0oNPUMJXV8fUE8hDQ0LQT80bWo1dG4tY2EicHMmX0okWEodYmUZY2MdW18cgmAqfW0qaGkdcW4kb24mdXMxdHIydXM0c3Ixeno1hYM+ioNDkIRHkoRHi39Bg3k9fnk4SkULS0kPVVAYU1ISWVcdZF0dYl4YaWEbYWARdWEjY0IcXmETW1oTbWUdZ2UaeV4mgWgnbGYVb2YZamUbcmwleXMudnAsbGolcnUqg381iH40kYA7jX01h3kwgHQqfXQpVU8ZW1YgWFUfUU8YZGIjaGQoYV4mamMnY2Emp1symnU4W2kyZ2o1dm40cm41eGM0jm0+cGwrcGsqbWksdXAzfnk/e3c8c3E3d3c6hIFGi4RQkIhXjIRSh4BLhH5MhYBNZWlJY2hGZGxJaG9SaXFTbXVYcnhfdntid4Bpa2BWjltGkG9Oh4BogI1/fpKHfXpyqm5Tho91fodyf4lzho57iZGBh5B/ho9+ho9/jJSFk5qUl52blZyZkZmXkpuZlp6dcoGJc4KFdoSJd4iNd4iOeImRfY6XfpCZgZKeg5ine5CigH+LjG9tmnZtnJOXhp2xl2pgmJ6jiZ6ujp6ukKCykaGzkqOzkaGxkaGykaG3k6a6lqi+lqe+lKe9l6i9nKvAdYaPd4mWe42dfI+hfY+if5Gjf5SkgJOhgpSkgZenh52viKC5hp+5hZGfjXp8nX16onltnJmfi6S8kqK5kKS6kqa7kqW+kKS8kKO8kKS9kaW/kqbCkabBkabAkaW/k6fBbHZibHhjb3tsc4J8doeLeIqTeo6XfpGegZWhgpilhpioiJiriZywjaW7iqjAhpirhFxWtX1llqi5jaG1kaa3lKe8lKm+k6i9kqe9k6a/kqfAkabCkabBkabBkabBlKfAcntocXpncn5sdoZ4eIiEe46RgpWehJikhZmphZuqh5ysi6CyjKGzj6O4jqG1lK/IcXyNYyERsI+IiaS/i6G6i6O8jKW+jaTAjKK+jaK/jaO/jaS/jaO/jqS/kaW+m6rBaYCUaX+VZ36SZn+UY3yQYHyQV3KCWXOIYn6YYoCXZ4GYaYKYbIKZc4qfc4qfd42jeoueTzc2fU07foyjepu8gJ+9gZ+/hJ+/hZ6/hZ6+haK+h6G/h6C+hqC+h5+9i6C8bH+MbYKOb4aTc4iYb4WTb4aUcIWTcIWScYaSdYaQeYmSfoyXhJKeiJaiipeljJmrgIWReU9Dl4WGiKC6i6O+jKXEiqTBiqLAh6HBhqDAg568g5+9hJ+8hJ66hZ+7iZ+6aXVla3pubn53coF7cYOEdoaRd4qWeYuVeo2Ue4mMfoeMh5CWkpqllp2nlp2pl5moj3uBooSGnqW3kKW/jqW9i6O+iaK+iKG+haC+g5++g56+hJ68hZ67gp25g5u3g5u3"}, {"name": "kogi", "label": "dog", "img": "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"}, {"name": "sphinx", "label": "cat", "img": "zMvHx8bCyMfDx8bCrauojoyJrq2pvru109LMysnFwL+7zMvHwsG9vLu3wcC8eGhhh3lyysnEwcC05ubb2NjRc29sc25qdXFueXVyfHh1e3h0e3l1fXl2e3l1e3h1fXl2zczIysnFycjEx8fDt7aykI6MsK6rwL631NPNy8rGwsG9zczIw8K+wsK+tLCsd15TdF1QnJKI2NfK6urezs3Gb2lndXBtd3NwenZzfHh1fHh1fHl1fXl2fHl1fHl2e3l2zMvIzMvGycjEyMfDurm1kI+OsK+sv7651dTOzMvHw8K+z87KxMO/yMjFraehdVhNh2peg21i2djN8PDmwsC6bmhmeXVyenZzfHh1fnp3fnp3fXl2fHl2fXl2fHl1fHl2zMrHzczIysnFyMfDv725kY+Nr66qwL+61tXQzczIxcTA0dDMxsTAzMzJrKOdd1ZKl3puiG1lwLau+vz0tLKtcGxpfHh1fXl2f3t4gHx5gHx5f3t4fXp3fHl1e3h0fHl2ycjFz87KysnFyMfDzMzInp+dtrazwsG81dPPzczIx8bC0dDMx8XBz8/MrKOefFxRoYV7pIqDkHt05OLYrq2ncm1rfXp2fnp3f3t4gX16gX16f3t4gHx5f3t4fHl2fHl2x8bD0M/LysnFzczIpJ6Yd2pjl5CLwsG94ODc0tHNx8XC0M7LyMfDz9DKwL+6gWhgspWNt52Tg2JWrqCUpaWgdnFugHx5gHx5gHx5gn16gX15f3t4gXx5gX15fnp3fXp3xcTB0dDMyMfDz9DMdGRbYUMyYkY2bFZKmY6HwsG80dPO1dbRzs/K0NHKw8S/ioOCqZOMnnxvjWpdoZKLmZqWe3d0hH99hH98hH98hH97g356gX15gXx5gX15gXx5f3t4wL+80M/KycjBz8/Ln5eRb1FDdFRAZEEvWjgpZ09EiX94xcbByMnFioqJbmtrbmtrfXh0dWtpYVdOlot+kI+MgoF9iIWBiYSBiIN/h4J+hYB8hYB8hIF8hIB7gn16gHx5vLu4z87Ky8rEx8bCycnFiHhwgmdXhWRTb0o7YDovXUE3allPjIJ+fHZ1bmZja2ZiZV1cZVxWhox1kIlwg3p5jo6KjImFjIiEi4aCiYSAioSAhoF9h4N+ioaBioWAiIR+urm1zczIzczHxcTAy8rGq6ulg3Rwj3Vum395iGljZklBa1ZNeWRZX1FMY1RRaV1XZFtWWlVSa2NXc2VffHRzlJOOkI2Jj4yIjYqEjIiDioeCWFhWUlJRXFtZaWhlc3Jtt7ayysnEz8/GxcTAycjDrKumoqGelYmEdFxTjnBodVpTc19Xb1xNU1NKaGNJXk1BaF9XeHNrdXFra2ZjgXt4nJqVlJONk5CKj4yHk5CJgH14SklKTk9OUlNSSUlKR0dHtLOwyMfB0dHGxMO+ycjEqqmjn56azM3In5ePbFZObldQemlic2RYiYJmgHZacWFYb2VdYVlQOTItSUdEgnt5lpOPmJiSlJGLkY6HlpONcnBtSUlJTU1NV1dWVlZVSUlJsbCtw8K81NXIxMO9x8bCq6qlmJaSxcTA5+nkysvFoJyXgHZzcmhkYFNNZVdRYlZOd2tka2NhR0I/OzUzYFtYmZiUlpWRlJGNkY+KlZKOYmFfSEhIVFRUSEhIR0dIR0dHrayovr6519fLx8a+xcTAsa+ql5SQxMO/5eTg4ePd5ejisq2mcmReZFtTTUQ+UklAfXFpeWtpWE5LQzc0f3t3nZ2Zk5KOkZCMkY+LkY2IVVVUVVVVWlpZSEhIRkZGQ0NCqqmlurm11tbMzs7CwcG8tbOtmpeSx8bC19bRq6elkYmGioB4hXVtcmNaYVVNV0xFUUU+WUxDT0Q9cWZhp6Ogk5OOkpGNj46KkpCMhIJ9Q0NCTU1OUFBPQEBBPz8/QD8/qKejt7ay0tLK09PHv7+5ubiznZyWs7KupZ6blYqIjoN/mY6InY+Gh3ZudmRbZVZNbVxScF5SX1FKeW5sq6Khk5GNjo2JjYyIjIuHiIaCbGpkSklFNDQ0QkJCRUVGOTk5o6KetbSxzMzF2trOvr24vr24pKKcpp6cqp6do5WUnJGOn5SNnY+GoJKLnpCOjYB9jH13gG1laFhSgXVzp5ybjouIiomFiYiEiIeCh4aCioiEiYV+cm5oUVFLPDs4Kysqp6aitrWxxsbA3NzQw8O8wMC7raWhraKhrqKho5iWp56YoZWOpZmPp5qToZSTmI2MlYqIjX9+gHNzi4F/n5OSjYmGhIN/hIN/gYB8f356fXx4gn55hYN9hIN9fXt0aGVerayotrWxxsbB4eHXzs/Hu7m0raWjuLCtrqOeqaGaqZ+ZrKGcr6Scs6airJ6ekoeGkYaEmo6OlYuLhX58opeYioaDenp2e3p2eXh0enl2enl1eXdzeHZyeHZye3p2gH55srGtv8C7uLm0xMW/xce/tLGtuLSwwby3sqihq6KZrqOfua6rs6ejqZqTopOPjH57mY2LrKGgqp+eiIF+hn17dHJucnFtcnBtcnFtdXRvdXRwdHNvdXRwc3JucXBscHBsv766kJCMTExPWVlbX19etrKuxcK9ysS9tquhrKSar6Sir6OipJaTno6Gk4R9nI6KrJyatKWlnpCQe3VxUVBNU1RRaGdjZ2ZiaWhkbWxocXBscG9rcG9rcG9rb25qbWxovLu3a2tpRkdHRUdGY2RiycS8zcjEzcO8wbesraOao5mRpJqWn5ONopKKo5GJqpqVoZGMh3dwX1JMSkdDPD09PT09SkpHY2JeZGNfZ2Zia2pma2pmamllamllamllamllkpGNcXBuT1FRQkREeXl1zce80snDyb61sKOauK6nr6WdqZySpZaKkn9wjnxudmdZW0xBWUc7TUU+KSoqODc4SUlIQkJBQUA+ZGNfZ2ZiZWRgZ2ZiZ2ZiZmVhZWRgZWRgmJaSbW1rTlBPREZFhoaD2dXNwLewjn11noyCt6yiuKyksaOWTEA4RzoyTUI5TUE3g25hl4V2QD48JCQlNzc3NTU1PDw8ODg4Pj08Y2JdZ2ZiY2JeZGNfZGNfYmFdYmFdoJ+adXVzRkhHTE5MYmJfxMO/pZqSqpeNzbmusKOYt62jlYd7Sjo0gGlhXk5Fd2hg0ryyhn51KCgoJSUmISEhISEhICAgLCwsNDQ2OTk5XVxYZmVgYF9bYF9bX15aX15aj4+LMC8wHB0eV1hXPj49XVxasKefoJOKx7SqyLqws6qgmoyCmHx058a7c2JZlIR8xbKoUEtEMzMyQ0JCJSUmKSkpMDAvJSUnKSkqNDQ1NDQ0VVRRY2JeXVxYXlxYXVxYWlpYR0dFMzQ1TE5NKSoqMS8uvKyglYZ/o5aNyLerurCmqZ6VfGhhXk9Kg3Jpvq2lopSLMy0pPzs3VVFMSkhFJSUmLS0tPT09Pz8+QkJCPDw9LS0uUFFNX15aW1pWXFtXdHNwU1NNRUZGS0tLOjo5LC0tUEtGnY1/r5yMkn5vqaCYs6qkZV9YExEOamFasKOdX1ZPLCckOzczRkI+SkZDRkNCIiIiISEhKioqLy8vNzc3MzM0JiYoT1BMWVpVWFdTWFhWOzs5OTo5XFxaS0tJKyooDw8QOTg2v6+llYZ+npeQrqmkW1dQIR8eiYSAiYN+KyonKCYmMS8vPDk2TkdCUUtFQz48Hx8fHR0eISEjIyMkLi4vV1xfOjs8UlJOU1NPQkJBVlZUPDw7Pz8/SEhGIiEgIyIgLCopnI+GoJGInpuVrKuoX15aHyAfhoWDhIOAbWxqMzIxPjw7U09KPDczUkpFV01JPDczIyIiISEiJCMkWFxfT1VZJycnc3NvT09MU1NQNzc1UVFPRERDTExKKyspJyUkJyUjJSMgODIto5+bnJWSko6JKCclSUlIhoJ9VVJOLi4sNzMwPzs3S0RBST86QDk1RD46QDs4ISAgQUJCbXJ3Hh4hKCgniImDeHh0mJiTXl1aRkdDSEhGT09PQkJBKCQiKiYlHh0dGRoba2dkjYV+aWRdDg0NDg4PLSwqJiUkODQwNDAsQj04SkM9OzUxPzo3R0E8VU1GSEE8UVBQRUdJEBARKCkne3t3fHx5"}], "fashion": {"samples": [{"label": 0, "index": 171, "img": "AAAAAAAAAgAAAACDYzZETH50AAAAAAEBAAAAAAAAAAAAAAAAGZD56/T6lPzs6u6NHgAAAAAAAAAAAAAAAAA36Ovu49zg2qPg3t/m7ejEVQAAAAAAAAAAAAAF3+ve4OTm4uv25+nm4t/d6PE5AAEAAAAAAAAAkfPa4+fl5urp6und5OXl493tvAAAAAAAAAAAANbl4eLi6eC6xLq/ve3n4ePi4twAAAAAAAAAAE/w3eTg4u7Goba7xNjf2uPg5N3uXQAAAAAAAACm8N7l3OzL0+TXv5u61t3h3OPf6rcAAAAAAAAA8Ofg6d/omsS5lKrb7Obf3uDi4+HyAAAAAAAADejd4ujd7auIodz18eDj4t7f4+Tb4xQAAAAAAJD12N/j4ePm5Pbs3djf3tzf393b2/WPAAAAAABax/Hu8OPi0M/HvsbPxcPJ3t7p9t7RNwAAAAAAAABAneH33uDj5uXl5uPp4tj5yUsFAAAAAAAAAAAAAAAA/+Lg4uHh4t/f4ODS/14AAAAAAAAAAAAAAAQAAP/l3OLj4ePj4eLi1/RyAAcBAAAAAAAAAAABAAD/5d3h4ODg4ODi4Nj2cwAEAAAAAAAAAAAAAgAA/uPd4uHh4eHh4uPX9nkABAAAAAAAAAAAAAIAAPzh3eHh4eHh4OHm1vV9AAQAAAAAAAAAAAACAAD+3t/i4uLi4uHi5tfziQADAAAAAAAAAAAAAgAA/97g4+Li4uLi4uXY8Y4AAwAAAAAAAAAAAAIAANbg4OLi4uLi4uHj2u6LAAMAAAAAAAAAAAACAADX4uDi4eLi4uLh4tvsiQACAAAAAAAAAAAAAgAA1uLf4eLi4uLh4OLe6JIAAgAAAAAAAAAAAAIAANPg4uLj4+Lh4OHh3uyNAAIAAAAAAAAAAAACAADX4dvd4N7g3t7d3tbroQADAAAAAAAAAAAAAQAAtuzw6uTl5uXl5uny6FwABgAAAAAAAAAAAAABAAAeh8ns8vrz8efIixMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 1, "index": 151, "img": "AAAAAAAAAAAve2Vta11gaGVigAMAAAAAAAAAAAAAAAAAAAAAt/vv9P//9//w7vdPAAAAAAAAAAAAAAAAAAAAAKro4eLj4N7g3dvkOgAAAAAAAAAAAAAAAAAAAACv+uTn5uXh5OHd5m4AAAAAAAAAAAAAAAAAAAAAqfni5eXi3uLg3P9lAAAAAAAAAAAAAAAAAAAAAKj44eTk4Nzf4Nv/VQAAAAAAAAAAAAAAAAAAAACv8uHl5OHe4d7c/GkAAAAAAAAAAAAAAAAAAAAAtPLh5OHn5uHf2vxfAAAAAAAAAAAAAAAAAAAAAK3z4OLk3+Xg4dr8TgAAAAAAAAAAAAAAAAAAAADK6ePf8LLV7ODZ/VQAAAAAAAAAAAAAAAAAAAAAu9Pd3vekze7c2PlOAAAAAAAAAAAAAAAAAAAAAL7h3tv/gbb129f7TAAAAAAAAAAAAAAAAAAAAADH5ODY/2ao+dnX/U0AAAAAAAAAAAAAAAAAAAAAxfLh1v9Tn/nY1vw9AAAAAAAAAAAAAAAAAAAAAK/K09b/TZz42Nb8RAAAAAAAAAAAAAAAAAAAAAC55NzU/1Ge9dbW/FYAAAAAAAAAAAAAAAAAAAAArvTe3P9Xm/bX1P1UAAAAAAAAAAAAAAAAAAAAAKvx3tz/V5z42Nf+VwAAAAAAAAAAAAAAAAAAAAC48OHV/1am9tnZ/1kAAAAAAAAAAAAAAAAAAAAAw+7b1/9jqffb2PtdAAAAAAAAAAAAAAAAAAAAAMDt3Nf/aan63Nr8XAAAAAAAAAAAAAAAAAAAAADA7t/c/2Gz+N7b/1sAAAAAAAAAAAAAAAAAAAAAwPDf3P9jvPrf2/9UAAAAAAAAAAAAAAAAAAAAAMbu4N3/YML14Nz/TQAAAAAAAAAAAAAAAAAAAADP7uPd/1rK9uDd/0kAAAAAAAAAAAAAAAAAAAAAy+zh4P9fy/fh3OhIAAAAAAAAAAAAAAAAAAAAAOn06OL/dtL/4t/vXgAAAAAAAAAAAAAAAAAAAACdx8u/3Eif08fJ0SkAAAAAAAAAAA=="}, {"label": 7, "index": 108, "img": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgAAAFR9KwAAAAAAAAAUZgAAAAAAAAAAAAEEAAAAKJyXp8+SPQAAAAANteY3AAAAAAAAAAMAAAAARJd/b4G9uc+ZSk9t49bQawAAAQQFAAAAACBowLRrf52It9bWxtXq2dTFz5wABAAAAAAAH36plJOfepqJf3Z9janM18THys6uAAAABDx2nKpYW0li2INghZSq0s7Qy7GpvcTGyQAAbsCik317z8Dq/77s2Of3+Obm59nf5d3JxNYJKrexm5CJqNHpzKh7w//y6d7Wz87I1Nbbzb3bHmvKxMfOy8Susa22xba9wsXIyMLFx8XCxczI8lxN18TLx8jL2NrRzsjFxMPExsfJyszN0s3LxOJlD93U1/nu6N7Y3Nvb2+Hi4uLf293f3+Dg4dP/WwAAGDRof5ass7OysbSnpKOioaGjpKWrqKGbjQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}, {"label": 8, "index": 156, "img": "AAAAAAAAAAAAAAEAF36Ph4drAAADAAAAAAAAAAAAAAAAAAAAAAAAYaNFAAAFZKA8AAMAAAAAAAAAAAAAAAAAAAMAap0AAAAAAAAJpjUABAAAAAAAAAAAAAAAAAQAM6oAAAIAAQACABSXAAACAAAAAAAAAAAAAAAAAJ1QAAkAAAAAAAMAdVwABgAAAQABAAAAAwUEADixAAADAgUFBAECAByyAAADBQIAAAAAAAAAAAAuhQAAAAAAAAAAAAAAlhgAAAAAAAAAAgAhb158icBjMktHQ0A/PD0gkplzRFBKAAAAAQUAYph8h316hoqOkZCRlZaSiXJyf4SGmQ0AAAEAAHmvjYSOjYR0eGxqaGdmaHF9eHiGjqANAAAAAACft52YiJqjra6qq6yvsLKtpZWUoaa5EwABAgAAvLGcp6Gor6+utLG4uL26t7qstraqwzAAAwMAAL6xpby/u7KzraGUnKOstMLAysy9rL9XAAAAAJnMt767ubm1vNjU19rY2Mu8uL+0wrzKdgADACz2v8jS2NnZ4ct8oJ6ZqIye3dPW0tPK2pwAAAC5sr2+u8vRz9HcYSlOSEEkrurW2d3bzty5AABL/xjtt7q7vsHByuF5TV9MuuW+wsXIyMzTywAA82A/8qm2usDFxcLH3I1lyN+8wcXFxsfEytcAAP8AeeKntbnAw8TFw8PS2svCxcjJwsPFw8XmAHvYALXRqrS3wcXGx8fJxbfFxcXFx8PFwsTB7AivSgDJwq61t8HGxsjHx8fOycnIx8rKyMDFv+8frwAA5LqztrvCx8jJycbIysnHyMjHx8fDxb/xL6YAAOi1trvAxMfIycjJyMjHyMjIycnIxcW27E5VAALxqbfAxMbIycnIyMjHycjGyMnJycfGuOR0AHaKxrjAy9DP0NHRz87Iw8PDwMLExcfIx8HOjRzH0MjO1+nn5OLi4N3g3cjDv76/v7/DxcTBz6cfpsvGxsG/x87Ozs7Oy9vo9vLs7e3u5uLkwc+yAAAqSG1wgJWqs7K1ucJfAAQTERERERQWFRUeBQ=="}], "ridge": {"weights": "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", "intercept": -55.61138, "stats": {"MAE": 11.225638389587402, "RMSE": 14.918135984431835, "R2": 0.6622530221939087, "train_size": 3000, "test_size": 800}, "scatter": {"true": [-44.98, -44.21, -43.22, -42.41, -41.82, -41.45, -40.86, -40.42, -39.72, -38.86, -38.26, -37.12, -36.8, -36.43, -35.89, -35.65, -35.3, -34.74, -33.85, -33.29, -32.88, -32.36, -31.58, -31.16, -30.65, -30.23, -29.79, -29.36, -29.02, -28.45, -28.04, -27.65, -27.01, -26.38, -25.2, -24.94, -23.85, -22.63, -22.32, -21.79, -21.5, -20.83, -20.38, -19.77, -19.25, -18.83, -18.49, -18.16, -17.9, -17.36, -16.72, -16.0, -15.25, -14.79, -14.06, -13.62, -12.77, -12.3, -11.42, -11.05, -10.5, -10.27, -10.07, -9.26, -8.69, -7.98, -7.57, -7.33, -6.82, -5.61, -4.88, -4.1, -3.68, -2.65, -2.14, -1.12, -0.75, 0.19, 0.61, 1.05, 2.03, 2.74, 3.2, 3.62, 4.23, 4.96, 5.41, 6.36, 6.75, 7.7, 8.07, 8.67, 9.3, 9.81, 10.4, 10.85, 11.4, 11.93, 12.73, 13.19, 13.4, 13.82, 14.47, 14.58, 14.8, 15.29, 15.47, 15.95, 16.06, 16.6, 17.42, 17.66, 18.13, 18.42, 19.07, 19.52, 20.12, 20.7, 21.55, 22.22, 22.7, 23.15, 23.51, 23.87, 24.62, 25.28, 25.79, 26.72, 27.11, 27.46, 28.26, 28.99, 29.19, 29.96, 30.37, 30.59, 30.94, 31.56, 31.88, 32.76, 33.05, 33.31, 34.06, 34.92, 35.5, 36.04, 36.6, 37.04, 37.62, 38.24, 38.91, 39.58, 40.33, 41.06, 41.41, 41.84, 42.36, 42.86, 43.59, 44.52], "pred": [-23.49, -2.84, -46.52, -39.02, -34.32, 12.86, -28.82, -42.56, -16.99, -35.44, 13.49, -34.7, -19.7, -38.33, -33.88, -41.22, -43.58, -42.41, -17.86, -15.67, -23.62, -18.22, -37.22, -24.83, -12.62, 5.55, -32.89, -38.99, 5.2, -19.73, -24.3, -22.75, -37.21, -29.75, -38.83, -26.83, -11.29, -6.67, -29.62, -5.99, -8.32, -2.98, -5.43, -25.67, 8.24, -3.63, -23.14, -23.61, 8.13, -4.89, -13.8, -31.53, -16.07, -13.86, -20.49, -18.53, -8.6, 5.26, 8.82, -15.52, -22.72, -4.76, -15.7, -7.16, -9.21, 3.59, 0.27, -25.11, -4.82, -7.87, -20.68, -0.32, -11.47, 7.02, 18.62, -9.54, 7.04, -5.86, 11.71, -11.78, 1.02, 7.85, -4.7, -1.77, -0.7, 12.5, -10.4, 21.78, 5.88, -6.16, 14.96, 25.07, 24.86, -15.48, -16.41, 28.55, -6.98, 9.69, 10.73, 10.21, 9.96, 11.75, 18.78, 16.27, 20.28, 24.44, -6.85, 15.46, 15.09, 11.03, 22.0, 6.28, 9.12, -16.94, 11.13, 8.03, 5.72, 16.65, -10.08, 21.11, 41.49, 34.12, 28.2, 2.39, 7.39, 13.87, 30.64, 30.86, 23.22, 20.67, 34.99, 35.52, 10.01, 31.59, 23.03, 9.42, 20.34, 31.47, 29.26, 16.3, 32.62, 44.28, 42.72, 58.19, -0.59, -6.25, 2.89, 4.14, 42.37, 22.03, -7.47, 39.09, 39.51, 26.21, 19.79, 23.95, 39.74, 11.32, 35.09, 30.54]}}}}</script>
+<script>
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------------ data */
+const DATA = JSON.parse(document.getElementById("cv-data").textContent);
+
+const $  = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmt = (v, d) => {
+  if(v === null || v === undefined || !isFinite(v)) return "—";
+  return Number(v).toFixed(d === undefined ? 3 : d);
+};
+const sign = (v, d) => (v >= 0 ? "+" : "") + Number(v).toFixed(d === undefined ? 2 : d);
+const UI_FONT = '"Avenir Next","PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif';
+const MONO_FONT = '"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace';
+const font = (size, weight, mono) => (weight || 400) + " " + size + "px " + (mono ? MONO_FONT : UI_FONT);
+
+const C = { teal:"#0f766e", tealD:"#0a4d47", blue:"#2f6db3", amber:"#b4700a", rust:"#bd582d",
+  rose:"#be123c", green:"#17816c", gray:"#607083", violet:"#6d28d9", ink:"#0b2330",
+  muted:"#5f7a86", faint:"#9aa8ad", line:"#dce7ea", white:"#fff" };
+
+function b64bytes(s){
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function b64floats(s){
+  const u8 = b64bytes(s);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const out = new Float32Array(u8.length / 4);
+  for(let i = 0; i < out.length; i++) out[i] = dv.getFloat32(i * 4, true);
+  return out;
+}
+
+const MNIST = DATA.mnist.samples.map(s => ({ label: s.label, img: b64bytes(s.img) }));
+const ERRORS = DATA.mnist.errors.map(e => ({
+  index: e.index, trueLabel: e.true, pred: e.pred, top: e.top, img: b64bytes(e.img)
+}));
+const CIFAR = DATA.cifar.map(c => ({ name: c.name, label: c.label, img: b64bytes(c.img) }));
+const FASHION = DATA.fashion.samples.map(f => ({ label: f.label, index: f.index, img: b64bytes(f.img) }));
+const RIDGE = {
+  weights: b64floats(DATA.fashion.ridge.weights),
+  intercept: DATA.fashion.ridge.intercept,
+  stats: DATA.fashion.ridge.stats,
+  scatter: DATA.fashion.ridge.scatter
+};
+const CM = {
+  matrix: DATA.mnist.confusion,
+  accuracy: DATA.mnist.accuracy,
+  precision: DATA.mnist.precision,
+  recall: DATA.mnist.recall,
+  f1: DATA.mnist.f1,
+  errorCount: DATA.mnist.error_count,
+  testSize: DATA.mnist.test_size,
+  trainSize: DATA.mnist.train_size
+};
+
+/* ------------------------------------------------------------------ canvas */
+function paint(cv, H, draw){
+  const W = cv.clientWidth;
+  if(!W) return false;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  cv.style.height = H + "px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#fcfefe");
+  g.addColorStop(1, "#f8fbfb");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  draw(ctx, W, H);
+  return true;
+}
+
+function gridGeom(W, H, cols, rows, margin){
+  const m = margin === undefined ? 16 : margin;
+  const cell = Math.min((W - 2*m) / cols, (H - 2*m) / rows);
+  const gw = cell * cols, gh = cell * rows;
+  return { x0: (W - gw)/2, y0: (H - gh)/2, cell, gw, gh, cols, rows };
+}
+function cellAtXY(geom, mx, my){
+  const c = Math.floor((mx - geom.x0) / geom.cell);
+  const r = Math.floor((my - geom.y0) / geom.cell);
+  if(c < 0 || c >= geom.cols || r < 0 || r >= geom.rows) return null;
+  return { r, c };
+}
+
+function inkColor(v){
+  // v: 0..1 (dark ink = 1)
+  const a = [250, 252, 252], b = [11, 42, 52];
+  const t = Math.pow(clamp(v, 0, 1), .92);
+  return "rgb(" + Math.round(a[0] + (b[0]-a[0])*t) + "," +
+                 Math.round(a[1] + (b[1]-a[1])*t) + "," +
+                 Math.round(a[2] + (b[2]-a[2])*t) + ")";
+}
+function heatRGB(v, maxAbs){
+  const t = maxAbs > 1e-9 ? clamp(Math.abs(v) / maxAbs, 0, 1) : 0;
+  const a = [248, 252, 252];
+  const b = v >= 0 ? [15, 92, 85] : [196, 74, 90];
+  return "rgb(" + Math.round(a[0] + (b[0]-a[0])*t) + "," +
+                 Math.round(a[1] + (b[1]-a[1])*t) + "," +
+                 Math.round(a[2] + (b[2]-a[2])*t) + ")";
+}
+
+function drawGrayGrid(ctx, geom, img, o){
+  o = o || {};
+  const {x0, y0, cell, cols, rows} = geom;
+  const gap = cell >= 14 ? .7 : (cell >= 8 ? .45 : 0);
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const v = (img[r*cols + c] || 0) / 255;
+      ctx.fillStyle = inkColor(v);
+      ctx.fillRect(x0 + c*cell, y0 + r*cell, cell - gap, cell - gap);
+    }
+  }
+  ctx.strokeStyle = "rgba(139,163,172,.35)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x0 - .5, y0 - .5, geom.gw + 1, geom.gh + 1);
+}
+function drawRGBGrid(ctx, geom, rgb, o){
+  const {x0, y0, cell, cols, rows} = geom;
+  const gap = cell >= 14 ? .7 : (cell >= 8 ? .45 : 0);
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const idx = (r*cols + c)*3;
+      ctx.fillStyle = "rgb(" + rgb[idx] + "," + rgb[idx+1] + "," + rgb[idx+2] + ")";
+      ctx.fillRect(x0 + c*cell, y0 + r*cell, cell - gap, cell - gap);
+    }
+  }
+  ctx.strokeStyle = "rgba(139,163,172,.35)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x0 - .5, y0 - .5, geom.gw + 1, geom.gh + 1);
+}
+function drawHeatGrid(ctx, geom, vals, cols, rows, maxAbs, o){
+  o = o || {};
+  const {x0, y0, cell} = geom;
+  const gap = cell >= 14 ? .7 : (cell >= 8 ? .3 : 0);
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const v = vals[r*cols + c];
+      ctx.fillStyle = (o.relu && v <= 0) ? "#f4faf9" : heatRGB(v, maxAbs);
+      ctx.fillRect(x0 + c*cell, y0 + r*cell, cell - gap, cell - gap);
+    }
+  }
+  ctx.strokeStyle = "rgba(139,163,172,.35)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x0 - .5, y0 - .5, geom.gw + 1, geom.gh + 1);
+}
+function outlineCell(ctx, geom, r, c, color, width){
+  if(r < 0 || c < 0 || r >= geom.rows || c >= geom.cols) return;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width || 2.2;
+  ctx.strokeRect(geom.x0 + c*geom.cell - 1, geom.y0 + r*geom.cell - 1, geom.cell + 2, geom.cell + 2);
+  ctx.restore();
+}
+function outlineWindow(ctx, geom, r0, c0, r1, c1, color, width, fillAlpha){
+  const x = geom.x0 + c0*geom.cell, y = geom.y0 + r0*geom.cell;
+  const w = (c1 - c0)*geom.cell, h = (r1 - r0)*geom.cell;
+  ctx.save();
+  if(fillAlpha) { ctx.fillStyle = color; ctx.globalAlpha = fillAlpha; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width || 2.2;
+  ctx.strokeRect(x - 1, y - 1, w + 2, h + 2);
+  ctx.restore();
+}
+function capText(ctx, W, H, text, o){
+  o = o || {};
+  ctx.save();
+  ctx.font = font(o.size || 11, o.weight, o.mono);
+  ctx.fillStyle = o.color || C.muted;
+  ctx.textAlign = o.align || "center";
+  ctx.textBaseline = o.baseline || "middle";
+  ctx.fillText(text, o.x === undefined ? W/2 : o.x, o.y === undefined ? H - 10 : o.y);
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ chart */
+function chart(ctx, W, H, opt){
+  const pad = Object.assign({ l: 48, r: 16, t: 16, b: 36 }, opt.pad || {});
+  const x0 = pad.l, x1 = W - pad.r, y0 = H - pad.b, y1 = pad.t;
+  const xr = opt.xr, yr = opt.yr;
+  const sx = v => x0 + (v - xr[0]) / (xr[1] - xr[0]) * (x1 - x0);
+  const sy = v => y0 - (v - yr[0]) / (yr[1] - yr[0]) * (y0 - y1);
+  const xt = opt.xticks || [], yt = opt.yticks || [];
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#edf3f4";
+  for(let i = 0; i < xt.length; i++){
+    const X = Math.round(sx(xt[i])) + .5;
+    ctx.beginPath(); ctx.moveTo(X, y1); ctx.lineTo(X, y0); ctx.stroke();
+  }
+  for(let i = 0; i < yt.length; i++){
+    const Y = Math.round(sy(yt[i])) + .5;
+    ctx.beginPath(); ctx.moveTo(x0, Y); ctx.lineTo(x1, Y); ctx.stroke();
+  }
+  ctx.strokeStyle = "#cfdde0";
+  ctx.beginPath(); ctx.moveTo(x0, y0 + .5); ctx.lineTo(x1, y0 + .5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x0 + .5, y1); ctx.lineTo(x0 + .5, y0); ctx.stroke();
+  ctx.fillStyle = C.muted;
+  ctx.font = font(10.5);
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for(let i = 0; i < xt.length; i++) ctx.fillText(opt.xfmt ? opt.xfmt(xt[i]) : String(xt[i]), sx(xt[i]), y0 + 6);
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for(let i = 0; i < yt.length; i++) ctx.fillText(opt.yfmt ? opt.yfmt(yt[i]) : String(yt[i]), x0 - 7, sy(yt[i]));
+  if(opt.xlabel){
+    ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.font = font(11); ctx.fillStyle = C.muted;
+    ctx.fillText(opt.xlabel, (x0 + x1) / 2, H - 3);
+  }
+  if(opt.ylabel){
+    ctx.save(); ctx.translate(12, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = font(11); ctx.fillStyle = C.muted;
+    ctx.fillText(opt.ylabel, 0, 0); ctx.restore();
+  }
+  return { sx, sy, x0, x1, y0, y1, W, H };
+}
+function clipTo(fr, ctx, fn){
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(fr.x0, fr.y1, fr.x1 - fr.x0, fr.y0 - fr.y1);
+  ctx.clip();
+  fn();
+  ctx.restore();
+}
+function line(ctx, fr, xs, ys, o){
+  o = o || {};
+  if(!xs || !xs.length) return;
+  clipTo(fr, ctx, () => {
+    ctx.beginPath();
+    let started = false;
+    for(let i = 0; i < xs.length; i++){
+      const X = fr.sx(xs[i]), Y = fr.sy(ys[i]);
+      if(!isFinite(Y)) { started = false; continue; }
+      if(!started){ ctx.moveTo(X, Y); started = true; } else ctx.lineTo(X, Y);
+    }
+    ctx.strokeStyle = o.color || C.teal;
+    ctx.lineWidth = o.width || 2;
+    ctx.globalAlpha = o.alpha === undefined ? 1 : o.alpha;
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    if(o.dash) ctx.setLineDash(o.dash);
+    ctx.stroke();
+    if(o.dash) ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  });
+}
+function scatter(ctx, fr, xs, ys, o){
+  o = o || {};
+  clipTo(fr, ctx, () => {
+    ctx.fillStyle = o.color || C.teal;
+    ctx.globalAlpha = o.alpha === undefined ? .55 : o.alpha;
+    for(let i = 0; i < xs.length; i++){
+      const X = fr.sx(xs[i]), Y = fr.sy(ys[i]);
+      if(!isFinite(Y)) continue;
+      ctx.beginPath(); ctx.arc(X, Y, o.r || 3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  });
+}
+function dot(ctx, fr, x, y, o){
+  o = o || {};
+  const X = fr.sx(x), Y = fr.sy(y);
+  ctx.beginPath(); ctx.arc(X, Y, o.r || 4, 0, Math.PI * 2);
+  ctx.fillStyle = o.fill || C.teal;
+  ctx.globalAlpha = o.alpha === undefined ? 1 : o.alpha;
+  ctx.fill();
+  if(o.stroke !== false){
+    ctx.lineWidth = o.lw || 1.6; ctx.strokeStyle = o.stroke || "#fff"; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function label(ctx, x, y, text, o){
+  o = o || {};
+  ctx.save();
+  ctx.font = font(o.size || 11, o.weight, o.mono);
+  ctx.fillStyle = o.color || C.ink;
+  ctx.textAlign = o.align || "left";
+  ctx.textBaseline = o.baseline || "alphabetic";
+  ctx.globalAlpha = o.alpha === undefined ? 1 : o.alpha;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ convolution */
+const KERNELS = {
+  vedge: { name: "垂直边缘", k: [-1,0,1, -1,0,1, -1,0,1] },
+  hedge: { name: "水平边缘", k: [-1,-1,-1, 0,0,0, 1,1,1] },
+  blur:  { name: "均值模糊", k: [1/9,1/9,1/9, 1/9,1/9,1/9, 1/9,1/9,1/9] },
+  sharpen:{ name: "锐化", k: [0,-1,0, -1,5,-1, 0,-1,0] },
+  emboss:{ name: "浮雕", k: [-2,-1,0, -1,1,1, 0,1,2] }
+};
+function conv2d(img, inRows, inCols, kernel, pad, stride){
+  const outRows = Math.floor((inRows + 2*pad - 3) / stride) + 1;
+  const outCols = Math.floor((inCols + 2*pad - 3) / stride) + 1;
+  const out = new Float32Array(outRows * outCols);
+  let maxAbs = 0;
+  for(let r = 0; r < outRows; r++){
+    for(let c = 0; c < outCols; c++){
+      let s = 0;
+      for(let kr = 0; kr < 3; kr++){
+        for(let kc = 0; kc < 3; kc++){
+          const ir = r*stride - pad + kr, ic = c*stride - pad + kc;
+          const v = (ir >= 0 && ir < inRows && ic >= 0 && ic < inCols) ? img[ir*inCols + ic] / 255 : 0;
+          s += v * kernel[kr*3 + kc];
+        }
+      }
+      out[r*outCols + c] = s;
+      if(Math.abs(s) > maxAbs) maxAbs = Math.abs(s);
+    }
+  }
+  return { out, rows: outRows, cols: outCols, maxAbs };
+}
+function reluArr(arr, on){
+  if(!on) return arr;
+  const out = new Float32Array(arr.length);
+  for(let i = 0; i < arr.length; i++) out[i] = arr[i] > 0 ? arr[i] : 0;
+  return out;
+}
+
+/* ------------------------------------------------------------------ tabs */
+const MOD = {};
+let current = -1;
+function setTab(i, silent){
+  if(i < 0 || i > 7) return;
+  if(current >= 0 && MOD[current] && MOD[current].hide) MOD[current].hide();
+  current = i;
+  $$(".tab").forEach(b => b.classList.toggle("on", +b.dataset.p === i));
+  $$(".panel").forEach((p, k) => p.classList.toggle("on", k === i));
+  const m = MOD[i];
+  if(m && m.show) requestAnimationFrame(() => m.show());
+  if(!silent){ try { history.replaceState(null, "", "#" + i); } catch(e){} }
+}
+
+function bindHover(cv, onMove, onLeave){
+  cv.addEventListener("mousemove", onMove);
+  if(onLeave) cv.addEventListener("mouseleave", onLeave);
+}
+
+
+/* ================================================================== 00 tensor */
+(function(){
+  const cvM = $("#cv-mnist"), cvC = $("#cv-cifar");
+  const cvR = $("#cv-ch-r"), cvG = $("#cv-ch-g"), cvB = $("#cv-ch-b");
+  const st = { digit: 5, cifar: 0, shuffle: false, perm: null, mHover: null, cHover: null, geomM: null, geomC: null };
+
+  function makePerm(){
+    const p = [];
+    for(let i = 0; i < 784; i++) p.push(i);
+    let s = 20261221;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for(let i = p.length - 1; i > 0; i--){
+      const j = Math.floor(rnd() * (i + 1));
+      const t = p[i]; p[i] = p[j]; p[j] = t;
+    }
+    return p;
+  }
+  function shownImg(){
+    const base = MNIST[st.digit].img;
+    if(!st.shuffle) return base;
+    if(!st.perm) st.perm = makePerm();
+    const out = new Uint8Array(784);
+    for(let i = 0; i < 784; i++) out[i] = base[st.perm[i]];
+    return out;
+  }
+  function drawM(){
+    const img = shownImg();
+    paint(cvM, +cvM.dataset.h || 356, (ctx, W, H) => {
+      const g = gridGeom(W, H, 28, 28, 16);
+      st.geomM = g;
+      drawGrayGrid(ctx, g, img);
+      if(st.mHover) outlineCell(ctx, g, st.mHover.r, st.mHover.c, C.rose, 2.2);
+      if(st.shuffle){
+        ctx.save();
+        ctx.font = font(12, 600);
+        const tw = ctx.measureText("像素位置已打乱").width + 20;
+        ctx.fillStyle = "rgba(253,246,243,.94)";
+        ctx.fillRect(g.x0, g.y0 - 26, tw, 22);
+        ctx.fillStyle = C.rust;
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText("像素位置已打乱", g.x0 + 10, g.y0 - 15);
+        ctx.restore();
+      }
+    });
+  }
+  function drawC(){
+    const c = CIFAR[st.cifar];
+    paint(cvC, +cvC.dataset.h || 244, (ctx, W, H) => {
+      const g = gridGeom(W, H, 32, 32, 14);
+      st.geomC = g;
+      drawRGBGrid(ctx, g, c.img);
+      if(st.cHover) outlineCell(ctx, g, st.cHover.r, st.cHover.c, "#ffffff", 2);
+    });
+    [["#cv-ch-r", 0], ["#cv-ch-g", 1], ["#cv-ch-b", 2]].forEach(([sel, ch]) => {
+      const cv = $(sel);
+      paint(cv, +cv.dataset.h || 82, (ctx, W, H) => {
+        const g = gridGeom(W, H, 32, 32, 4);
+        const vals = new Uint8Array(32*32);
+        for(let i = 0; i < 1024; i++) vals[i] = c.img[i*3 + ch];
+        // draw as raw channel intensities
+        const {x0, y0, cell, cols, rows} = g;
+        const hi = [[176,42,58],[26,120,80],[40,84,158]][ch];
+        for(let r = 0; r < rows; r++) for(let cc = 0; cc < cols; cc++) {
+          const v = Math.pow(vals[r*cols + cc] / 255, .9);
+          ctx.fillStyle = "rgb(" + hi.map(c => Math.round(250 + (c-250)*v)).join(",") + ")";
+          ctx.fillRect(x0 + cc*cell, y0 + r*cell, cell, cell);
+        }
+      });
+    });
+  }
+  function updateM(){
+    const img = shownImg();
+    $("#hint-mnist").textContent = "数字 " + MNIST[st.digit].label + " · 28×28" + (st.shuffle ? " · 像素已打乱" : "");
+    if(st.mHover){
+      const {r, c} = st.mHover;
+      const raw = img[r*28 + c];
+      $("#rd-pos").textContent = "(" + r + ", " + c + ")";
+      $("#rd-idx").textContent = String(r*28 + c);
+      $("#rd-raw").textContent = String(raw);
+      $("#rd-norm").textContent = fmt((raw/255 - 0.1307)/0.3081, 3);
+    } else {
+      ["#rd-pos", "#rd-idx", "#rd-raw", "#rd-norm"].forEach(id => $(id).textContent = "—");
+    }
+  }
+  function updateC(){
+    const c = CIFAR[st.cifar];
+    $("#hint-cifar").textContent = c.name + " · " + c.label;
+    if(st.cHover){
+      const idx = (st.cHover.r*32 + st.cHover.c)*3;
+      $("#rd-cifar-pos").textContent = "(" + st.cHover.r + ", " + st.cHover.c + ")";
+      $("#rd-rgb").textContent = "(" + c.img[idx] + ", " + c.img[idx+1] + ", " + c.img[idx+2] + ")";
+    } else {
+      $("#rd-cifar-pos").textContent = "—";
+      $("#rd-rgb").textContent = "—";
+    }
+  }
+  function buildBtns(){
+    const box = $("#mnist-btns");
+    box.innerHTML = "";
+    MNIST.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "digit-btn" + (i === st.digit ? " on" : "");
+      b.textContent = String(s.label);
+      b.addEventListener("click", () => {
+        st.digit = i; st.shuffle = false; st.perm = null; st.mHover = null;
+        buildBtns(); drawM(); updateM();
+      });
+      box.appendChild(b);
+    });
+    const cbox = $("#cifar-btns");
+    cbox.innerHTML = "";
+    CIFAR.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.className = "digit-btn" + (i === st.cifar ? " on" : "");
+      b.textContent = c.name;
+      b.addEventListener("click", () => {
+        st.cifar = i; st.cHover = null;
+        buildBtns(); drawC(); updateC();
+      });
+      cbox.appendChild(b);
+    });
+  }
+
+  cvM.addEventListener("mousemove", e => {
+    if(!st.geomM) return;
+    const r = cvM.getBoundingClientRect();
+    const cell = cellAtXY(st.geomM, e.clientX - r.left, e.clientY - r.top);
+    if(cell){ st.mHover = cell; drawM(); updateM(); }
+  });
+  cvM.addEventListener("mouseleave", () => { st.mHover = null; drawM(); updateM(); });
+  cvC.addEventListener("mousemove", e => {
+    if(!st.geomC) return;
+    const r = cvC.getBoundingClientRect();
+    const cell = cellAtXY(st.geomC, e.clientX - r.left, e.clientY - r.top);
+    if(cell){ st.cHover = cell; drawC(); updateC(); }
+  });
+  cvC.addEventListener("mouseleave", () => { st.cHover = null; drawC(); updateC(); });
+
+  $("#btn-shuffle").addEventListener("click", () => {
+    st.shuffle = true;
+    if(!st.perm) st.perm = makePerm();
+    drawM(); updateM();
+  });
+  $("#btn-unshuffle").addEventListener("click", () => {
+    st.shuffle = false; st.mHover = null;
+    drawM(); updateM();
+  });
+
+  buildBtns();
+  MOD[0] = { show(){ drawM(); drawC(); updateM(); updateC(); } };
+})();
+
+/* ================================================================== 01 convolution */
+(function(){
+  const cvIn = $("#cv-conv-in"), cvOut = $("#cv-conv-out");
+  const st = {
+    digit: 5, kernel: "vedge", stride: 1, pad: 1, relu: true,
+    outR: 14, outC: 14, scan: false, timer: null,
+    raw: null, act: null, geomIn: null, geomOut: null, inHover: null
+  };
+
+  function kernelVals(){ return KERNELS[st.kernel].k; }
+  function fmtK(v){
+    if(Math.abs(v) < 1e-9) return "0";
+    if(Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+    return v.toFixed(2);
+  }
+  function compute(){
+    st.raw = conv2d(MNIST[st.digit].img, 28, 28, kernelVals(), st.pad, st.stride);
+    st.act = reluArr(st.raw.out, st.relu);
+    // 初始选中响应最大的输出格，方便看到非零的乘加过程
+    let bi = 0, bv = -Infinity;
+    for(let i = 0; i < st.act.length; i++){
+      const v = st.relu ? st.act[i] : Math.abs(st.act[i]);
+      if(v > bv){ bv = v; bi = i; }
+    }
+    st.outR = Math.floor(bi / st.raw.cols);
+    st.outC = bi % st.raw.cols;
+  }
+  function maxOf(){
+    let m = 0;
+    for(let i = 0; i < st.act.length; i++) if(Math.abs(st.act[i]) > m) m = Math.abs(st.act[i]);
+    return m || 1;
+  }
+  function windowValues(){
+    const k = kernelVals();
+    const x = [], prod = [];
+    const h0 = st.outR * st.stride - st.pad, w0 = st.outC * st.stride - st.pad;
+    const img = MNIST[st.digit].img;
+    for(let i = 0; i < 9; i++){
+      const dr = Math.floor(i/3), dc = i % 3;
+      const ir = h0 + dr, ic = w0 + dc;
+      const v = (ir >= 0 && ir < 28 && ic >= 0 && ic < 28) ? img[ir*28 + ic] / 255 : 0;
+      x.push(v); prod.push(v * k[i]);
+    }
+    return { x, prod, h0, w0, sum: prod.reduce((a, b) => a + b, 0) };
+  }
+  function matHTML(vals, o){
+    o = o || {};
+    return vals.map(v => {
+      let cls = "mc";
+      if(o.sign){ if(v > 1e-9) cls += " pos"; else if(v < -1e-9) cls += " neg"; }
+      const txt = o.fmt === "int" ? fmtK(v) : (o.d === undefined ? fmt(v, 2) : fmt(v, o.d));
+      return '<div class="' + cls + '">' + txt + '</div>';
+    }).join("");
+  }
+
+  function draw(){
+    const img = MNIST[st.digit].img;
+    const vals = st.act;
+    paint(cvIn, +cvIn.dataset.h || 336, (ctx, W, H) => {
+      const g = gridGeom(W, H, 28, 28, 14);
+      st.geomIn = g;
+      drawGrayGrid(ctx, g, img);
+      const h0 = st.outR * st.stride - st.pad, w0 = st.outC * st.stride - st.pad;
+      const r0 = Math.max(0, h0), c0 = Math.max(0, w0);
+      const r1 = Math.min(27, h0 + 2), c1 = Math.min(27, w0 + 2);
+      if(r1 >= r0 && c1 >= c0) outlineWindow(ctx, g, r0, c0, r1, c1, C.amber, 2.4, .12);
+      if(st.inHover) outlineCell(ctx, g, st.inHover.r, st.inHover.c, C.rose, 1.6);
+    });
+    paint(cvOut, +cvOut.dataset.h || 336, (ctx, W, H) => {
+      const g = gridGeom(W, H, st.raw.cols, st.raw.rows, 14);
+      st.geomOut = g;
+      drawHeatGrid(ctx, g, vals, st.raw.cols, st.raw.rows, maxOf());
+      outlineCell(ctx, g, st.outR, st.outC, C.amber, 2.4);
+    });
+    // kernel matrix
+    $("#k-mat").innerHTML = matHTML(kernelVals(), { sign: true, fmt: "int" });
+    $("#rd-kname").textContent = KERNELS[st.kernel].name;
+    $("#rd-kreuse").textContent = String(st.raw.rows * st.raw.cols);
+    const win = windowValues();
+    $("#rd-opos").textContent = "(" + st.outR + ", " + st.outC + ")";
+    $("#rd-win").textContent = "(" + win.h0 + ", " + win.w0 + ")";
+    $("#rd-sum").textContent = fmt(win.sum, 3);
+    $("#rd-bias").textContent = fmt(win.sum, 3) + "  (b = 0)";
+    const act = st.relu ? Math.max(0, win.sum) : win.sum;
+    $("#rd-act").textContent = fmt(act, 3);
+    $("#win-mat").innerHTML = matHTML(win.x, { d: 2 });
+    $("#prod-mat").innerHTML = matHTML(win.prod, { sign: true, d: 2 });
+    $("#rd-formula").innerHTML = "S = " + st.stride + ", P = " + st.pad + "，K = 3：输出边长 = ⌊(28 + 2·" + st.pad + " − 3) / " + st.stride + "⌋ + 1 = " + st.raw.rows + "。<br>当前窗口的 9 个乘积之和 = " + fmt(win.sum, 3) + (st.relu ? "，ReLU 后为 " + fmt(act, 3) + "。" : "（ReLU 已关闭）。") + (win.h0 < 0 || win.w0 < 0 || win.h0 + 2 > 27 || win.w0 + 2 > 27 ? "<br>窗口越过了图像边界，越界位置按 padding = 0 处理。" : "");
+    $("#hint-conv").textContent = "stride " + st.stride + " · padding " + st.pad + " · " + (st.relu ? "ReLU 后" : "ReLU 前");
+    $("#cap-conv-out").textContent = "输出特征图 " + st.raw.rows + "×" + st.raw.cols + " · 悬停任意格子查看它怎么算";
+    $("#rd-local").textContent = (28*28*9).toLocaleString("en-US");
+    highlightBtns();
+  }
+
+  function buildControls(){
+    const dbox = $("#conv-digit-btns");
+    dbox.innerHTML = "";
+    MNIST.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "digit-btn" + (i === st.digit ? " on" : "");
+      b.textContent = String(s.label);
+      b.addEventListener("click", () => {
+        st.digit = i; st.inHover = null;
+        dbox.querySelectorAll(".digit-btn").forEach((x, k) => x.classList.toggle("on", k === i));
+        compute(); draw();
+      });
+      dbox.appendChild(b);
+    });
+    const kseg = $("#kernel-seg");
+    kseg.innerHTML = "";
+    Object.keys(KERNELS).forEach((key, i) => {
+      const b = document.createElement("button");
+      b.dataset.k = key;
+      b.textContent = KERNELS[key].name;
+      if(i === 0) b.className = "on";
+      b.addEventListener("click", () => {
+        st.kernel = key; compute(); draw();
+      });
+      kseg.appendChild(b);
+    });
+    $$("#stride-seg button").forEach(b => b.addEventListener("click", () => {
+      st.stride = +b.dataset.v;
+      $$("#stride-seg button").forEach(x => x.classList.toggle("on", x === b));
+      compute(); draw();
+    }));
+    $$("#pad-seg button").forEach(b => b.addEventListener("click", () => {
+      st.pad = +b.dataset.v;
+      $$("#pad-seg button").forEach(x => x.classList.toggle("on", x === b));
+      compute(); draw();
+    }));
+    $("#ck-relu").addEventListener("change", e => { st.relu = e.target.checked; draw(); });
+  }
+  function highlightBtns(){
+    $$("#kernel-seg button").forEach(b => b.classList.toggle("on", b.dataset.k === st.kernel));
+    $$("#stride-seg button").forEach(b => b.classList.toggle("on", +b.dataset.v === st.stride));
+    $$("#pad-seg button").forEach(b => b.classList.toggle("on", +b.dataset.v === st.pad));
+    $("#ck-relu").checked = st.relu;
+  }
+  function stopScan(){
+    st.scan = false;
+    if(st.timer){ clearInterval(st.timer); st.timer = null; }
+    $("#btn-scan").textContent = "▶ 扫描";
+  }
+  function startScan(){
+    if(st.scan){ stopScan(); return; }
+    st.scan = true;
+    $("#btn-scan").textContent = "❚❚ 暂停";
+    let idx = st.outR * st.raw.cols + st.outC;
+    const total = st.raw.rows * st.raw.cols;
+    st.timer = setInterval(() => {
+      idx = (idx + 5) % total;
+      st.outR = Math.floor(idx / st.raw.cols);
+      st.outC = idx % st.raw.cols;
+      draw();
+    }, 38);
+  }
+
+  cvOut.addEventListener("mousemove", e => {
+    if(!st.geomOut) return;
+    const r = cvOut.getBoundingClientRect();
+    const cell = cellAtXY(st.geomOut, e.clientX - r.left, e.clientY - r.top);
+    if(cell){
+      if(st.scan) stopScan();
+      if(cell.r !== st.outR || cell.c !== st.outC){
+        st.outR = cell.r; st.outC = cell.c; draw();
+      }
+    }
+  });
+  cvIn.addEventListener("mousemove", e => {
+    if(!st.geomIn) return;
+    const r = cvIn.getBoundingClientRect();
+    const cell = cellAtXY(st.geomIn, e.clientX - r.left, e.clientY - r.top);
+    if(cell && (!st.inHover || cell.r !== st.inHover.r || cell.c !== st.inHover.c)){
+      st.inHover = cell; draw();
+    } else if(!cell && st.inHover){ st.inHover = null; draw(); }
+  });
+  cvIn.addEventListener("mouseleave", () => { st.inHover = null; draw(); });
+  $("#btn-scan").addEventListener("click", startScan);
+
+  buildControls();
+  compute();
+  MOD[1] = {
+    show(){ compute(); draw(); },
+    hide(){ stopScan(); }
+  };
+})();
+
+/* ================================================================== 02 pooling + receptive field */
+(function(){
+  const cvIn = $("#cv-pool-in"), cvConv = $("#cv-pool-conv"), cvOut = $("#cv-pool-out");
+  const st = { digit: 8, pool: "max", selR: 6, selC: 6, conv: null, poolVals: null, geomIn: null, geomConv: null, geomOut: null };
+  let convGeom = null, convImg = null;
+
+  function compute(){
+    convImg = MNIST[st.digit].img;
+    const raw = conv2d(convImg, 28, 28, KERNELS.vedge.k, 1, 1);
+    const relu = reluArr(raw.out, true);
+    st.conv = { vals: relu, rows: raw.rows, cols: raw.cols, maxAbs: raw.maxAbs || 1 };
+    // compute max abs of relu values
+    let m = 0;
+    for(let i = 0; i < relu.length; i++) if(relu[i] > m) m = relu[i];
+    st.conv.maxAbs = m || 1;
+    // pooled
+    st.poolRows = 14; st.poolCols = 14;
+    st.poolVals = new Float32Array(14*14);
+    st.poolKind = new Uint8Array(14*14);
+    for(let r = 0; r < 14; r++){
+      for(let c = 0; c < 14; c++){
+        const a = relu[(2*r)*28 + 2*c], b = relu[(2*r)*28 + 2*c + 1], d = relu[(2*r+1)*28 + 2*c], e = relu[(2*r+1)*28 + 2*c + 1];
+        if(st.pool === "max"){
+          let mx = a, kind = 0;
+          if(b > mx){ mx = b; kind = 1; }
+          if(d > mx){ mx = d; kind = 2; }
+          if(e > mx){ mx = e; kind = 3; }
+          st.poolVals[r*14 + c] = mx; st.poolKind[r*14 + c] = kind;
+        } else {
+          st.poolVals[r*14 + c] = (a + b + d + e) / 4;
+        }
+      }
+    }
+    // 默认选中池化后响应最大的格子
+    let bi = 0, bv = -Infinity;
+    for(let i = 0; i < st.poolVals.length; i++){
+      if(st.poolVals[i] > bv){ bv = st.poolVals[i]; bi = i; }
+    }
+    st.selR = Math.floor(bi / 14); st.selC = bi % 14;
+  }
+
+  function draw(){
+    paint(cvIn, +cvIn.dataset.h || 235, (ctx, W, H) => {
+      const g = gridGeom(W, H, 28, 28, 12);
+      st.geomIn = g;
+      drawGrayGrid(ctx, g, convImg);
+      const r0 = 2*st.selR - 1, c0 = 2*st.selC - 1;
+      const rr0 = Math.max(0, r0), cc0 = Math.max(0, c0);
+      const rr1 = Math.min(27, r0 + 3), cc1 = Math.min(27, c0 + 3);
+      outlineWindow(ctx, g, rr0, cc0, rr1, cc1, C.amber, 2.3, .12);
+    });
+    paint(cvConv, +cvConv.dataset.h || 235, (ctx, W, H) => {
+      const g = gridGeom(W, H, 28, 28, 12);
+      convGeom = g;
+      drawHeatGrid(ctx, g, st.conv.vals, 28, 28, st.conv.maxAbs);
+      outlineWindow(ctx, g, 2*st.selR, 2*st.selC, 2*st.selR + 1, 2*st.selC + 1, C.amber, 2.3, .1);
+    });
+    paint(cvOut, +cvOut.dataset.h || 235, (ctx, W, H) => {
+      const g = gridGeom(W, H, 14, 14, 12);
+      st.geomOut = g;
+      drawHeatGrid(ctx, g, st.poolVals, 14, 14, Math.max(1e-6, maxArr(st.poolVals)));
+      outlineCell(ctx, g, st.selR, st.selC, C.amber, 2.4);
+    });
+    const r = st.selR, c = st.selC;
+    const a = st.conv.vals[(2*r)*28 + 2*c], b = st.conv.vals[(2*r)*28 + 2*c + 1];
+    const d = st.conv.vals[(2*r+1)*28 + 2*c], e = st.conv.vals[(2*r+1)*28 + 2*c + 1];
+    const vals = [a, b, d, e];
+    $("#rd-pool-pos").textContent = "(" + r + ", " + c + ")";
+    $("#rd-pool-win").textContent = "行 " + (2*r) + "–" + (2*r+1) + "，列 " + (2*c) + "–" + (2*c+1);
+    $("#rd-pool-vals").textContent = vals.map(v => fmt(v, 3)).join(", ");
+    $("#rd-pool-val").textContent = fmt(st.poolVals[r*14 + c], 3);
+    const r0 = 2*r - 1, c0 = 2*c - 1;
+    $("#rd-pool-rf").textContent = "4×4 = 16 像素" + (r0 < 0 || c0 < 0 || r0+3 > 27 || c0+3 > 27 ? "（边界处含 padding 0）" : "");
+    const which = st.poolKind ? st.poolKind[r*14 + c] : 0;
+    const pos = [["左上", a], ["右上", b], ["左下", d], ["右下", e]][which] || ["", 0];
+    $("#rd-pool-note").textContent = st.pool === "max"
+      ? "最大池化选出了 2×2 窗口里的最大值 " + fmt(st.poolVals[r*14+c], 3) + "（来自" + pos[0] + " " + fmt(pos[1], 3) + "）；反向传播时梯度只回到这个位置。"
+      : "平均池化把 2×2 窗口里的 4 个数取平均：" + vals.map(v => fmt(v, 2)).join(" + ") + " → " + fmt(st.poolVals[r*14+c], 3) + "。";
+    $("#hint-pool").textContent = "垂直边缘核 · 2×2 " + (st.pool === "max" ? "最大" : "平均") + "池化";
+  }
+  function maxArr(a){
+    let m = 0;
+    for(let i = 0; i < a.length; i++) if(a[i] > m) m = a[i];
+    return m;
+  }
+
+  function buildControls(){
+    const dbox = $("#pool-digit-btns");
+    dbox.innerHTML = "";
+    MNIST.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "digit-btn" + (i === st.digit ? " on" : "");
+      b.textContent = String(s.label);
+      b.addEventListener("click", () => {
+        st.digit = i;
+        dbox.querySelectorAll(".digit-btn").forEach((x, k) => x.classList.toggle("on", k === i));
+        compute(); draw();
+      });
+      dbox.appendChild(b);
+    });
+    $$("#pool-seg button").forEach(b => b.addEventListener("click", () => {
+      st.pool = b.dataset.v;
+      $$("#pool-seg button").forEach(x => x.classList.toggle("on", x === b));
+      compute(); draw();
+    }));
+  }
+  cvOut.addEventListener("mousemove", e => {
+    if(!st.geomOut) return;
+    const r = cvOut.getBoundingClientRect();
+    const cell = cellAtXY(st.geomOut, e.clientX - r.left, e.clientY - r.top);
+    if(cell && (cell.r !== st.selR || cell.c !== st.selC)){
+      st.selR = cell.r; st.selC = cell.c; draw();
+    }
+  });
+  cvOut.addEventListener("click", e => {
+    if(!st.geomOut) return;
+    const r = cvOut.getBoundingClientRect();
+    const cell = cellAtXY(st.geomOut, e.clientX - r.left, e.clientY - r.top);
+    if(cell){ st.selR = cell.r; st.selC = cell.c; draw(); }
+  });
+  buildControls();
+  compute();
+  MOD[2] = { show(){ compute(); draw(); } };
+})();
+
+
+/* ================================================================== 03 CNN tensor flow */
+(function(){
+  function L(name, type, shape, params, formula, note){
+    return { name, type, shape, params, formula, note };
+  }
+  const MODELS = {
+    cifar: {
+      label: "SimpleCNN · CIFAR-10 分类", short: "CIFAR-10",
+      branches: [{
+        name: "CIFAR-10 图像分支", input: "输入图像 [3, 32, 32]",
+        layers: [
+          L("Conv1", "Conv2d(3→16, k=3, p=1)", "[16, 32, 32]", 448, "3×16×3×3 + 16 = 448", "16 个 3×3×3 的卷积核，每个核输出一张 32×32 特征图。padding=1 保持尺寸：⌊(32+2−3)/1⌋+1 = 32。"),
+          L("ReLU", "ReLU()", "[16, 32, 32]", 0, "ReLU(x) = max(0, x)", "逐元素非线性，不改变形状，也没有参数。"),
+          L("Pool1", "MaxPool2d(2, 2)", "[16, 16, 16]", 0, "32 / 2 = 16", "每个 2×2 窗口取最大值；没有可训练参数。"),
+          L("Conv2", "Conv2d(16→32, k=3, p=1)", "[32, 16, 16]", 4640, "16×32×3×3 + 32 = 4,640", "32 个 16×3×3 的卷积核。"),
+          L("ReLU", "ReLU()", "[32, 16, 16]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("Pool2", "MaxPool2d(2, 2)", "[32, 8, 8]", 0, "16 / 2 = 8", "再缩小一半，得到 32 张 8×8 特征图。"),
+          L("Flatten", "view(B, -1)", "[2048]", 0, "32 × 8 × 8 = 2,048", "展平成一维向量，后面接全连接层。"),
+          L("FC1", "Linear(2048→128)", "[128]", 262272, "2048×128 + 128 = 262,272", "把 2,048 维特征压到 128 维。"),
+          L("ReLU", "ReLU()", "[128]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("FC2", "Linear(128→10)", "[10]", 1290, "128×10 + 10 = 1,290", "输出 10 个类别的得分（logits），配合 CrossEntropyLoss（内部含 Softmax）。")
+        ]
+      }]
+    },
+    mnist: {
+      label: "SimpleMNISTCNN · MNIST 分类", short: "MNIST",
+      branches: [{
+        name: "MNIST 图像分支", input: "输入图像 [1, 28, 28]",
+        layers: [
+          L("Conv1", "Conv2d(1→16, k=3, p=1)", "[16, 28, 28]", 160, "1×16×3×3 + 16 = 160", "灰度图只有 1 个通道；16 个卷积核各输出 28×28。"),
+          L("ReLU", "ReLU()", "[16, 28, 28]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("Pool1", "MaxPool2d(2, 2)", "[16, 14, 14]", 0, "28 / 2 = 14", "缩小一半。"),
+          L("Conv2", "Conv2d(16→32, k=3, p=1)", "[32, 14, 14]", 4640, "16×32×3×3 + 32 = 4,640", "32 个 16×3×3 的卷积核。"),
+          L("ReLU", "ReLU()", "[32, 14, 14]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("Pool2", "MaxPool2d(2, 2)", "[32, 7, 7]", 0, "14 / 2 = 7", "得到 32 张 7×7 特征图。"),
+          L("Flatten", "view(B, -1)", "[1568]", 0, "32 × 7 × 7 = 1,568", "展平。"),
+          L("FC1", "Linear(1568→128)", "[128]", 200832, "1568×128 + 128 = 200,832", "全连接层占了这个网络 97% 的参数。"),
+          L("ReLU", "ReLU()", "[128]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("FC2", "Linear(128→10)", "[10]", 1290, "128×10 + 10 = 1,290", "输出 10 个数字类别的得分。")
+        ]
+      }]
+    },
+    rotation: {
+      label: "RotationCNN · Fashion-MNIST 角度回归", short: "旋转回归",
+      branches: [{
+        name: "Fashion-MNIST 图像分支", input: "输入图像 [1, 28, 28]",
+        layers: [
+          L("Conv1", "Conv2d(1→16, k=3, p=1)", "[16, 28, 28]", 160, "1×16×3×3 + 16 = 160", "与 MNIST 分类网络相同的卷积主干。"),
+          L("ReLU", "ReLU()", "[16, 28, 28]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("Pool1", "MaxPool2d(2, 2)", "[16, 14, 14]", 0, "28 / 2 = 14", "缩小一半。"),
+          L("Conv2", "Conv2d(16→32, k=3, p=1)", "[32, 14, 14]", 4640, "16×32×3×3 + 32 = 4,640", "32 个卷积核。"),
+          L("ReLU", "ReLU()", "[32, 14, 14]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("Pool2", "MaxPool2d(2, 2)", "[32, 7, 7]", 0, "14 / 2 = 7", "得到 32 张 7×7 特征图。"),
+          L("Flatten", "view(B, -1)", "[1568]", 0, "32 × 7 × 7 = 1,568", "展平。"),
+          L("FC1", "Linear(1568→128)", "[128]", 200832, "1568×128 + 128 = 200,832", "隐藏表示。"),
+          L("ReLU", "ReLU()", "[128]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("FC2", "Linear(128→1)", "[1]", 129, "128×1 + 1 = 129", "只输出 1 个实数：预测旋转角度（连续值），配合 MSELoss。")
+        ]
+      }]
+    },
+    house: {
+      label: "HousePriceCNN · 图像回归", short: "房价 CNN",
+      branches: [{
+        name: "House Prices 图像分支", input: "输入图像 [3, 128, 128]",
+        layers: [
+          L("Conv1", "Conv2d(3→16, k=3, p=1)", "[16, 128, 128]", 448, "3×16×3×3 + 16 = 448", "128×128 的彩色房屋照片。"),
+          L("ReLU", "ReLU()", "[16, 128, 128]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("Pool1", "MaxPool2d(2, 2)", "[16, 64, 64]", 0, "128 / 2 = 64", "第一次减半。"),
+          L("Conv2", "Conv2d(16→32, k=3, p=1)", "[32, 64, 64]", 4640, "16×32×3×3 + 32 = 4,640", "32 个卷积核。"),
+          L("ReLU", "ReLU()", "[32, 64, 64]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("Pool2", "MaxPool2d(2, 2)", "[32, 32, 32]", 0, "64 / 2 = 32", "第二次减半。"),
+          L("Conv3", "Conv2d(32→64, k=3, p=1)", "[64, 32, 32]", 18496, "32×64×3×3 + 64 = 18,496", "64 个卷积核。"),
+          L("ReLU", "ReLU()", "[64, 32, 32]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("Pool3", "MaxPool2d(2, 2)", "[64, 16, 16]", 0, "32 / 2 = 16", "第三次减半。"),
+          L("Flatten", "view(B, -1)", "[16384]", 0, "64 × 16 × 16 = 16,384", "展平，这个向量非常大。"),
+          L("FC1", "Linear(16384→128)", "[128]", 2097280, "16384×128 + 128 = 2,097,280", "全连接层几乎占了全部参数。"),
+          L("ReLU", "ReLU()", "[128]", 0, "ReLU(x) = max(0, x)", "逐元素非线性。"),
+          L("FC2", "Linear(128→1)", "[1]", 129, "128×1 + 1 = 129", "输出 1 个实数：log(price) 的预测。")
+        ]
+      }]
+    },
+    multi: {
+      label: "MultiModalHouseCNN · 多模态回归", short: "多模态",
+      branches: [
+        {
+          name: "图像分支", input: "图像 [3, 128, 128]",
+          layers: [
+            L("Conv1", "Conv2d(3→16, k=3, p=1)", "[16,128,128]", 448, "3×16×3×3 + 16 = 448", "16 个卷积核。"),
+            L("Pool1", "MaxPool2d(2, 2)", "[16,64,64]", 0, "128 / 2 = 64", "减半。"),
+            L("Conv2", "Conv2d(16→32, k=3, p=1)", "[32,64,64]", 4640, "16×32×3×3 + 32 = 4,640", "32 个卷积核。"),
+            L("Pool2", "MaxPool2d(2, 2)", "[32,32,32]", 0, "64 / 2 = 32", "减半。"),
+            L("Conv3", "Conv2d(32→64, k=3, p=1)", "[64,32,32]", 18496, "32×64×3×3 + 64 = 18,496", "64 个卷积核。"),
+            L("Pool3", "MaxPool2d(2, 2)", "[64,16,16]", 0, "32 / 2 = 16", "减半。"),
+            L("Flatten", "view(B, -1)", "[16384]", 0, "64×16×16 = 16,384", "展平。"),
+            L("image_fc", "Linear(16384→128)", "[128]", 2097280, "16384×128 + 128 = 2,097,280", "图像分支输出 128 维特征。")
+          ]
+        },
+        {
+          name: "结构化分支", input: "bed, bath, sqft, n_citi [4]",
+          layers: [
+            L("struct_fc", "Linear(4→32)", "[32]", 160, "4×32 + 32 = 160", "4 个表格特征（StandardScaler 标准化）→ 32 维。"),
+            L("ReLU", "ReLU()", "[32]", 0, "ReLU(x) = max(0, x)", "非线性激活。")
+          ]
+        }
+      ],
+      mergeLabel: "拼接 Concat：[128] ⊕ [32] → [160]",
+      merge: {
+        layers: [
+          L("fusion_fc1", "Linear(160→64)", "[64]", 10304, "160×64 + 64 = 10,304", "融合图像与表格特征。"),
+          L("ReLU", "ReLU()", "[64]", 0, "ReLU(x) = max(0, x)", "非线性激活。"),
+          L("fusion_fc2", "Linear(64→1)", "[1]", 65, "64×1 + 1 = 65", "输出 log(price)，损失函数 MSELoss。")
+        ]
+      }
+    }
+  };
+  const ORDER = [["cifar", "CIFAR-10"], ["mnist", "MNIST"], ["rotation", "旋转回归"], ["house", "房价 CNN"], ["multi", "多模态"]];
+  function flatLayers(m){
+    const out = [];
+    m.branches.forEach(b => b.layers.forEach(l => out.push(l)));
+    if(m.merge) m.merge.layers.forEach(l => out.push(l));
+    return out;
+  }
+  function totalParams(m){ return flatLayers(m).reduce((s, l) => s + l.params, 0); }
+
+  const st = { model: "cifar", sel: null, playTimer: null };
+  const cvParams = $("#cv-params");
+
+  function fmtN(n){ return n === 0 ? "0" : n.toLocaleString("en-US"); }
+
+  function makeNode(layer){
+    const d = document.createElement("div");
+    d.className = "fnode" + (layer === st.sel ? " on" : "");
+    d.innerHTML = '<span class="fdot"></span><span class="fname">' + layer.name + '</span>' +
+      '<span class="ftype">' + layer.type + '</span>' +
+      '<span class="fshape">' + layer.shape + '</span>' +
+      '<span class="fparam">' + fmtN(layer.params) + '</span>';
+    d.addEventListener("click", () => selectLayer(layer));
+    return d;
+  }
+  function renderFlow(){
+    const m = MODELS[st.model];
+    const flow = $("#flow");
+    flow.innerHTML = "";
+    if(m.branches.length === 1){
+      const b = m.branches[0];
+      const start = document.createElement("div");
+      start.className = "fstart";
+      start.innerHTML = "<span>" + b.input + "</span><span>输入</span>";
+      flow.appendChild(start);
+      b.layers.forEach(l => {
+        const arr = document.createElement("div"); arr.className = "farrow"; flow.appendChild(arr);
+        flow.appendChild(makeNode(l));
+      });
+    } else {
+      const grid = document.createElement("div"); grid.className = "branch-grid";
+      m.branches.forEach(b => {
+        const box = document.createElement("div"); box.className = "branch-box";
+        const nm = document.createElement("div"); nm.className = "bname"; nm.textContent = b.name; box.appendChild(nm);
+        const start = document.createElement("div"); start.className = "fstart";
+        start.innerHTML = "<span>" + b.input + "</span>"; box.appendChild(start);
+        b.layers.forEach(l => {
+          const arr = document.createElement("div"); arr.className = "farrow"; box.appendChild(arr);
+          box.appendChild(makeNode(l));
+        });
+        grid.appendChild(box);
+      });
+      flow.appendChild(grid);
+      const ml = document.createElement("div"); ml.className = "merge-label"; ml.textContent = m.mergeLabel; flow.appendChild(ml);
+      m.merge.layers.forEach(l => {
+        const arr = document.createElement("div"); arr.className = "farrow"; flow.appendChild(arr);
+        flow.appendChild(makeNode(l));
+      });
+    }
+    $("#hint-model").textContent = m.label + " · 共 " + fmtN(totalParams(m)) + " 参数";
+  }
+  function selectLayer(layer){
+    st.sel = layer;
+    $$("#flow .fnode").forEach(n => n.classList.toggle("on", n.querySelector(".fname").textContent === layer.name && n.querySelector(".fshape").textContent === layer.shape && n.querySelector(".ftype").textContent === layer.type));
+    // ensure only exact selected node is highlighted
+    renderFlow();
+    $("#ld-name").textContent = layer.name + " · " + layer.type;
+    $("#ld-tag").textContent = "参数量 " + fmtN(layer.params);
+    $("#ld-grid").innerHTML =
+      '<span class="dk">输出形状</span><span class="dv">' + layer.shape + '</span>' +
+      '<span class="dk">参数量</span><span class="dv">' + fmtN(layer.params) + '</span>' +
+      '<span class="dk">所在模型</span><span class="dv">' + MODELS[st.model].short + '</span>';
+    $("#ld-formula").textContent = layer.formula;
+    $("#ld-note").textContent = layer.note || "这一层只做逐元素运算，形状保持不变，没有可训练参数。";
+    drawParams();
+  }
+  function drawParams(){
+    paint(cvParams, +cvParams.dataset.h || 228, (ctx, W, H) => {
+      const l = 92, r = 68, t = 14, b = 16;
+      const maxLog = Math.log10(2200000);
+      const rowH = (H - t - b) / ORDER.length;
+      ctx.font = font(11);
+      ORDER.forEach(([key, label], i) => {
+        const y = t + i*rowH + rowH/2;
+        const val = totalParams(MODELS[key]);
+        const lg = Math.log10(val);
+        const bw = (lg / maxLog) * (W - l - r);
+        const active = key === st.model;
+        ctx.fillStyle = active ? C.teal : "#8bc5be";
+        const bh = Math.min(13, rowH - 8);
+        roundRect(ctx, l, y - bh/2, Math.max(2, bw), bh, 4);
+        ctx.fill();
+        ctx.fillStyle = active ? C.ink : C.muted;
+        ctx.textAlign = "right"; ctx.textBaseline = "middle";
+        ctx.font = font(11, active ? 600 : 400);
+        ctx.fillText(label, l - 9, y);
+        ctx.textAlign = "left";
+        ctx.fillStyle = active ? C.tealD : C.muted;
+        ctx.font = font(10.5, 400, true);
+        ctx.fillText(fmtN(val), l + bw + 6, y);
+      });
+    });
+  }
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath();
+  }
+  function buildButtons(){
+    const seg = $("#model-seg");
+    seg.innerHTML = "";
+    ORDER.forEach(([key, label]) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.className = key === st.model ? "on" : "";
+      b.addEventListener("click", () => {
+        stopPlay();
+        st.model = key;
+        st.sel = MODELS[key].branches[0].layers[0];
+        $$("#model-seg button").forEach(x => x.classList.toggle("on", x.textContent === label));
+        selectLayer(st.sel);
+      });
+      seg.appendChild(b);
+    });
+  }
+  function stopPlay(){
+    if(st.playTimer){ clearInterval(st.playTimer); st.playTimer = null; }
+    $("#btn-flow-play").textContent = "▶ 逐层前向";
+  }
+  function play(){
+    if(st.playTimer){ stopPlay(); return; }
+    const layers = flatLayers(MODELS[st.model]);
+    let i = 0;
+    st.sel = layers[0];
+    selectLayer(st.sel);
+    $("#btn-flow-play").textContent = "❚❚ 暂停";
+    st.playTimer = setInterval(() => {
+      i++;
+      if(i >= layers.length){ stopPlay(); return; }
+      selectLayer(layers[i]);
+    }, 620);
+  }
+
+  buildButtons();
+  st.sel = MODELS.cifar.branches[0].layers[0];
+  $("#btn-flow-play").addEventListener("click", play);
+  MOD[3] = {
+    show(){
+      if(!st.sel) st.sel = MODELS[st.model].branches[0].layers[0];
+      selectLayer(st.sel);
+    },
+    hide(){ stopPlay(); }
+  };
+})();
+
+/* ================================================================== 04 why convolution */
+(function(){
+  const cvDigit = $("#cv-shift-digit"), cvFeat = $("#cv-shift-feat"), cvChart = $("#cv-shift-chart");
+  const base = MNIST[1].img; // digit 1
+  const K = KERNELS.vedge.k;
+  function shiftImg(img, dx){
+    const out = new Uint8Array(784);
+    for(let r = 0; r < 28; r++){
+      for(let c = 0; c < 28; c++){
+        const sc = c - dx;
+        if(sc >= 0 && sc < 28) out[r*28 + c] = img[r*28 + sc];
+      }
+    }
+    return out;
+  }
+  function cosine(a, b){
+    let dot = 0, na = 0, nb = 0;
+    for(let i = 0; i < a.length; i++){
+      const x = a[i] / 255, y = b[i] / 255;
+      dot += x*y; na += x*x; nb += y*y;
+    }
+    return na > 0 && nb > 0 ? dot / Math.sqrt(na*nb) : 0;
+  }
+  function convRes(im){
+    const raw = conv2d(im, 28, 28, K, 1, 1);
+    const relu = reluArr(raw.out, true);
+    let mx = 0, mr = 0, mc = 0;
+    for(let r = 0; r < 28; r++) for(let c = 0; c < 28; c++){
+      const v = relu[r*28 + c];
+      if(v > mx){ mx = v; mr = r; mc = c; }
+    }
+    return { vals: relu, relu, max: mx, r: mr, c: mc };
+  }
+  const SHIFTS = [-4,-3,-2,-1,0,1,2,3,4];
+  const cache = SHIFTS.map(dx => {
+    const im = shiftImg(base, dx);
+    const cr = convRes(im);
+    return { dx, im, sim: cosine(im, base), conv: cr, norm: cr.max };
+  });
+  const maxNorm = Math.max.apply(null, cache.map(x => x.norm)) || 1;
+  cache.forEach(x => x.norm = x.norm / maxNorm);
+  const st = { dx: 0, play: false, timer: null, dir: 1 };
+
+  function current(){ return cache.find(x => x.dx === st.dx) || cache[4]; }
+  function draw(){
+    const cur = current();
+    paint(cvDigit, +cvDigit.dataset.h || 295, (ctx, W, H) => {
+      const g = gridGeom(W, H, 28, 28, 14);
+      drawGrayGrid(ctx, g, cur.im);
+    });
+    paint(cvFeat, +cvFeat.dataset.h || 295, (ctx, W, H) => {
+      const g = gridGeom(W, H, 28, 28, 14);
+      drawHeatGrid(ctx, g, cur.conv.vals, 28, 28, Math.max(1e-6, cur.conv.max));
+      outlineCell(ctx, g, cur.conv.r, cur.conv.c, C.amber, 2.3);
+    });
+    $("#rd-shift").textContent = (st.dx > 0 ? "+" : "") + st.dx + " 像素";
+    $("#rd-sim").textContent = fmt(cur.sim, 3);
+    $("#rd-vmax").textContent = fmt(cur.conv.max, 3);
+    $("#rd-vpos").textContent = "(" + cur.conv.r + ", " + cur.conv.c + ")";
+    $("#lb-shift").textContent = (st.dx > 0 ? "+" : "") + st.dx;
+    $("#cap-shift").textContent = "平移 Δx = " + st.dx + " 像素";
+    // chart
+    paint(cvChart, +cvChart.dataset.h || 226, (ctx, W, H) => {
+      const fr = chart(ctx, W, H, {
+        xr: [-4.4, 4.4], yr: [0, 1.08],
+        xticks: [-4,-3,-2,-1,0,1,2,3,4], yticks: [0, .25, .5, .75, 1],
+        yfmt: v => v === 0 ? "0" : v === 1 ? "1" : String(v),
+        xlabel: "水平平移 Δx（像素）", ylabel: "归一化得分",
+        pad: { l: 52, r: 18, t: 14, b: 36 }
+      });
+      const xs = SHIFTS;
+      line(ctx, fr, xs, cache.map(x => x.sim), { color: C.amber, width: 2.2 });
+      line(ctx, fr, xs, cache.map(x => x.norm), { color: C.teal, width: 2.4 });
+      xs.forEach((dx, i) => {
+        dot(ctx, fr, dx, cache[i].sim, { fill: C.amber, r: 3.2 });
+        dot(ctx, fr, dx, cache[i].norm, { fill: C.teal, r: 3.2 });
+      });
+      if(st.dx >= -4 && st.dx <= 4){
+        const i = SHIFTS.indexOf(st.dx);
+        line(ctx, fr, [st.dx, st.dx], [0, 1.08], { color: C.faint, width: 1, dash: [2, 3], alpha: .7 });
+        dot(ctx, fr, st.dx, cache[i].sim, { fill: C.amber, r: 5.2, stroke: "#fff", lw: 2 });
+        dot(ctx, fr, st.dx, cache[i].norm, { fill: C.teal, r: 5.2, stroke: "#fff", lw: 2 });
+      }
+    });
+  }
+  function setDx(dx){ st.dx = clamp(dx, -4, 4); $("#sl-shift").value = st.dx; draw(); }
+  function stopPlay(){
+    st.play = false;
+    if(st.timer){ clearInterval(st.timer); st.timer = null; }
+    $("#btn-shift-play").textContent = "▶ 自动平移";
+  }
+  function play(){
+    if(st.play){ stopPlay(); return; }
+    st.play = true;
+    $("#btn-shift-play").textContent = "❚❚ 暂停";
+    st.timer = setInterval(() => {
+      let nx = st.dx + st.dir;
+      if(nx > 4 || nx < -4){ st.dir *= -1; nx = st.dx + st.dir; }
+      setDx(nx);
+    }, 620);
+  }
+  $("#sl-shift").addEventListener("input", e => { stopPlay(); setDx(+e.target.value); });
+  $("#btn-shift-zero").addEventListener("click", () => { stopPlay(); setDx(0); });
+  $("#btn-shift-play").addEventListener("click", play);
+  MOD[4] = { show(){ draw(); }, hide(){ stopPlay(); } };
+})();
+
+/* ================================================================== 05 rotation regression */
+(function(){
+  const cv = $("#cv-rot"), cvCurve = $("#cv-rot-curve"), cvScatter = $("#cv-rot-scatter");
+  const GARMENTS = [
+    { idx: 0, label: "上衣", en: "T-shirt/top" },
+    { idx: 1, label: "裤子", en: "Trouser" },
+    { idx: 2, label: "运动鞋", en: "Sneaker" },
+    { idx: 3, label: "包", en: "Bag" }
+  ];
+  const st = { garment: 0, angle: 20, play: false, timer: null, curves: {} };
+
+  function rotate28(img, angleDeg){
+    const out = new Float32Array(784);
+    const rad = angleDeg * Math.PI / 180;
+    const ca = Math.cos(rad), sa = Math.sin(rad);
+    const c = 13.5;
+    for(let y = 0; y < 28; y++){
+      for(let x = 0; x < 28; x++){
+        const dx = x - c, dy = y - c;
+        const sx = ca*dx - sa*dy + c;
+        const sy = sa*dx + ca*dy + c;
+        const ix = Math.round(sx), iy = Math.round(sy);
+        if(ix >= 0 && ix < 28 && iy >= 0 && iy < 28) out[y*28 + x] = img[iy*28 + ix] / 255;
+      }
+    }
+    return out;
+  }
+  function predict(raw){
+    let s = RIDGE.intercept;
+    for(let i = 0; i < 784; i++) s += RIDGE.weights[i] * (raw[i] * 2 - 1);
+    return s;
+  }
+  function garmentCurve(gIdx){
+    if(st.curves[gIdx]) return st.curves[gIdx];
+    const base = FASHION[gIdx].img;
+    const arr = [];
+    for(let a = -45; a <= 45; a += 3){
+      arr.push({ a, p: predict(rotate28(base, a)) });
+    }
+    st.curves[gIdx] = arr;
+    return arr;
+  }
+
+  function draw(){
+    const f = FASHION[st.garment];
+    const raw = rotate28(f.img, st.angle);
+    const pred = predict(raw);
+    const gray = new Uint8Array(784);
+    for(let i = 0; i < 784; i++) gray[i] = Math.round(raw[i] * 255);
+    paint(cv, +cv.dataset.h || 326, (ctx, W, H) => {
+      const g = gridGeom(W, H, 28, 28, 16);
+      drawGrayGrid(ctx, g, gray);
+      // angle badge
+      ctx.save();
+      const text = sign(st.angle, 1) + "°";
+      ctx.font = font(17, 600, true);
+      const tw = ctx.measureText(text).width + 22;
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.fillRect(g.x0 + g.gw - tw - 6, g.y0 + 6, tw, 30);
+      ctx.fillStyle = C.tealD;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, g.x0 + g.gw - tw/2 - 6, g.y0 + 21);
+      ctx.restore();
+    });
+    $("#hint-garment").textContent = GARMENTS[st.garment].en + " · " + GARMENTS[st.garment].label;
+    $("#lb-angle").textContent = sign(st.angle, 1) + "°";
+    $("#rd-angle").textContent = sign(st.angle, 1) + "°";
+    $("#rd-pred-angle").textContent = sign(pred, 1) + "°";
+    $("#rd-rot-err").textContent = fmt(Math.abs(pred - st.angle), 1) + "°";
+    $("#rd-rot-test").textContent = fmt(RIDGE.stats.MAE, 1) + "° / " + fmt(RIDGE.stats.RMSE, 1) + "°";
+    $("#rd-rot-r2").textContent = fmt(RIDGE.stats.R2, 3);
+
+    // curve
+    const curve = garmentCurve(st.garment);
+    paint(cvCurve, +cvCurve.dataset.h || 238, (ctx, W, H) => {
+      const fr = chart(ctx, W, H, {
+        xr: [-48, 48], yr: [-62, 62],
+        xticks: [-40,-20,0,20,40], yticks: [-40,-20,0,20,40],
+        xlabel: "真实旋转角（度）", ylabel: "Ridge 预测角（度）",
+        pad: { l: 48, r: 16, t: 14, b: 36 }
+      });
+      line(ctx, fr, [-48, 48], [-48, 48], { color: C.faint, width: 1.4, dash: [5, 4], alpha: .8 });
+      line(ctx, fr, curve.map(c => c.a), curve.map(c => c.p), { color: C.amber, width: 2.2 });
+      dot(ctx, fr, st.angle, pred, { fill: C.rose, r: 5.4, stroke: "#fff", lw: 2 });
+      line(ctx, fr, [st.angle, st.angle], [-62, 62], { color: C.rose, width: 1, dash: [2, 3], alpha: .45 });
+    });
+    // scatter
+    paint(cvScatter, +cvScatter.dataset.h || 238, (ctx, W, H) => {
+      const fr = chart(ctx, W, H, {
+        xr: [-52, 52], yr: [-62, 62],
+        xticks: [-40,-20,0,20,40], yticks: [-40,-20,0,20,40],
+        xlabel: "真实旋转角（度）", ylabel: "Ridge 预测角（度）",
+        pad: { l: 48, r: 16, t: 14, b: 36 }
+      });
+      line(ctx, fr, [-52, 52], [-52, 52], { color: C.faint, width: 1.4, dash: [5, 4], alpha: .8 });
+      scatter(ctx, fr, RIDGE.scatter.true, RIDGE.scatter.pred, { color: C.teal, r: 3, alpha: .55 });
+    });
+  }
+  function buildControls(){
+    const seg = $("#garment-seg");
+    seg.innerHTML = "";
+    GARMENTS.forEach((g, i) => {
+      const b = document.createElement("button");
+      b.textContent = g.label;
+      b.className = i === st.garment ? "on" : "";
+      b.addEventListener("click", () => {
+        stopPlay();
+        st.garment = i;
+        $$("#garment-seg button").forEach((x, k) => x.classList.toggle("on", k === i));
+        draw();
+      });
+      seg.appendChild(b);
+    });
+  }
+  function stopPlay(){
+    st.play = false;
+    if(st.timer){ clearInterval(st.timer); st.timer = null; }
+    $("#btn-rot-play").textContent = "▶ 自动旋转";
+  }
+  function play(){
+    if(st.play){ stopPlay(); return; }
+    st.play = true;
+    $("#btn-rot-play").textContent = "❚❚ 暂停";
+    st.timer = setInterval(() => {
+      st.angle += 1.5;
+      if(st.angle > 45) st.angle = -45;
+      $("#sl-angle").value = st.angle;
+      draw();
+    }, 45);
+  }
+  $("#sl-angle").addEventListener("input", e => {
+    stopPlay();
+    st.angle = +e.target.value;
+    draw();
+  });
+  $("#btn-rot-play").addEventListener("click", play);
+  buildControls();
+  MOD[5] = { show(){ draw(); }, hide(){ stopPlay(); } };
+})();
+
+
+/* ================================================================== 06 multimodal house */
+(function(){
+  /* deterministic generator */
+  function makeRng(seed){
+    let s = seed >>> 0;
+    return function(){
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const FEATURES = [
+    { key: "bed", label: "bed · 卧室数", min: 1, max: 5, step: 1 },
+    { key: "bath", label: "bath · 浴室数", min: 1, max: 4, step: 1 },
+    { key: "sqft", label: "sqft · 面积（平方英尺）", min: 650, max: 3250, step: 10 },
+    { key: "n_citi", label: "n_citi · 所在城市数", min: 1, max: 5, step: 1 },
+    { key: "style", label: "图像外观分 style（示意）", min: 0, max: 1, step: 0.01 }
+  ];
+  function trueLogPrice(x){
+    return 11.6 + 0.16*x.bed + 0.18*x.bath + 0.00032*(x.sqft - 1500) + 0.11*(x.n_citi - 3) + 0.65*(x.style - 0.5);
+  }
+  const rng = makeRng(20261221);
+  const rows = [];
+  for(let i = 0; i < 200; i++){
+    const x = {
+      bed: 1 + Math.floor(rng() * 5),
+      bath: 1 + Math.floor(rng() * 3),
+      sqft: Math.round(650 + rng() * 2600),
+      n_citi: 1 + Math.floor(rng() * 5),
+      style: rng()
+    };
+    const noise = (rng() + rng() + rng() + rng() - 2) * 0.19;
+    const logp = trueLogPrice(x) + noise;
+    rows.push({ x, logp, price: Math.exp(logp), trueLog: trueLogPrice(x) });
+  }
+  const train = rows.slice(0, 150), test = rows.slice(150);
+  const rawKeys = FEATURES.map(f => f.key);
+
+  function solveLinear(A, b){
+    const n = b.length;
+    const M = A.map((row, i) => row.concat([b[i]]));
+    for(let col = 0; col < n; col++){
+      let piv = col;
+      for(let r = col + 1; r < n; r++) if(Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      const tmp = M[col]; M[col] = M[piv]; M[piv] = tmp;
+      const d = M[col][col] || 1e-12;
+      for(let c = col; c <= n; c++) M[col][c] /= d;
+      for(let r = 0; r < n; r++){
+        if(r === col) continue;
+        const f = M[r][col];
+        if(!f) continue;
+        for(let c = col; c <= n; c++) M[r][c] -= f * M[col][c];
+      }
+    }
+    return M.map(row => row[n]);
+  }
+
+  const COLS = {
+    image: ["style"],
+    struct: ["bed", "bath", "sqft", "n_citi"],
+    both: ["bed", "bath", "sqft", "n_citi", "style"]
+  };
+  const MODELS = {};
+  Object.keys(COLS).forEach(mode => {
+    const cols = COLS[mode];
+    const mean = {}, sd = {};
+    cols.forEach(k => {
+      const vals = train.map(r => r.x[k]);
+      const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const v = vals.reduce((a, b) => a + (b - m)*(b - m), 0) / vals.length;
+      mean[k] = m; sd[k] = Math.sqrt(v) || 1;
+    });
+    const X = train.map(r => [1].concat(cols.map(k => (r.x[k] - mean[k]) / sd[k])));
+    const y = train.map(r => r.logp);
+    const p = cols.length + 1;
+    const AtA = [], Atb = [];
+    for(let i = 0; i < p; i++){
+      AtA.push(new Array(p).fill(0));
+      Atb.push(0);
+    }
+    for(let n = 0; n < X.length; n++){
+      for(let i = 0; i < p; i++){
+        Atb[i] += X[n][i] * y[n];
+        for(let j = 0; j < p; j++) AtA[i][j] += X[n][i] * X[n][j];
+      }
+    }
+    // small ridge stabilizer (tiny) to avoid singular
+    for(let i = 1; i < p; i++) AtA[i][i] += 1e-8;
+    const w = solveLinear(AtA, Atb);
+    const predict = x => {
+      let s = w[0];
+      cols.forEach((k, i) => { s += w[i + 1] * ((x[k] - mean[k]) / sd[k]); });
+      return s;
+    };
+    const testPred = test.map(r => predict(r.x));
+    const yTest = test.map(r => r.logp);
+    const yMean = yTest.reduce((a, b) => a + b, 0) / yTest.length;
+    const sse = testPred.reduce((a, p, i) => a + (p - yTest[i])**2, 0);
+    const sst = yTest.reduce((a, v) => a + (v - yMean)**2, 0);
+    MODELS[mode] = { cols, mean, sd, w, predict, r2: 1 - sse / sst, mae: testPred.reduce((a, p, i) => a + Math.abs(p - yTest[i]), 0) / yTest.length };
+  });
+
+  const LABELS = { image: "只用图像分支", struct: "只用表格特征", both: "图像 + 表格" };
+  const testTrueLog = test.map(r => r.logp);
+  const testPredLog = {
+    image: test.map(r => MODELS.image.predict(r.x)),
+    struct: test.map(r => MODELS.struct.predict(r.x)),
+    both: test.map(r => MODELS.both.predict(r.x))
+  };
+  const st = {
+    mode: "both",
+    house: { bed: 4, bath: 2, sqft: 1800, n_citi: 3, style: 0.6 },
+    geom: null
+  };
+  const cvChart = $("#cv-house-chart");
+
+  function fmtMoney(p){ return "$" + Math.round(p).toLocaleString("en-US"); }
+  function refresh(){
+    const preds = {};
+    ["image", "struct", "both"].forEach(m => { preds[m] = Math.exp(MODELS[m].predict(st.house)); });
+    $("#hp-image").textContent = fmtMoney(preds.image);
+    $("#hp-struct").textContent = fmtMoney(preds.struct);
+    $("#hp-both").textContent = fmtMoney(preds.both);
+    $("#hp-true").textContent = fmtMoney(Math.exp(trueLogPrice(st.house)));
+    $("#house-mode-label").textContent = LABELS[st.mode];
+    $$(".house-preds > div").forEach((el, i) => el.classList.toggle("on", ["image", "struct", "both"][i] === st.mode));
+    buildBars();
+    buildSlidersReadouts();
+    drawScatter();
+  }
+  function buildBars(){
+    const box = $("#house-r2");
+    box.innerHTML = "";
+    ["image", "struct", "both"].forEach(m => {
+      const r2 = MODELS[m].r2;
+      const active = m === st.mode;
+      const row = document.createElement("div");
+      row.className = "bar-row";
+      row.innerHTML = '<span>' + LABELS[m] + '</span><div class="bar-track"><div class="bar-fill" style="width:' +
+        clamp(r2 * 100, 0, 100).toFixed(1) + '%;background:' + (active ? "var(--teal)" : "#9ccbc4") + '"></div></div><span class="bv">' + fmt(r2, 3) + '</span>';
+      box.appendChild(row);
+    });
+  }
+  function buildSlidersReadouts(){
+    // update any existing output labels
+    FEATURES.forEach(f => {
+      const el = document.querySelector('[data-house-out="' + f.key + '"]');
+      if(el) el.textContent = f.step < 1 ? fmt(st.house[f.key], 2) : String(Math.round(st.house[f.key]));
+      const inp = document.querySelector('[data-house-in="' + f.key + '"]');
+      if(inp && document.activeElement !== inp) inp.value = st.house[f.key];
+    });
+  }
+  function buildSliders(){
+    const box = $("#house-sliders");
+    box.innerHTML = "";
+    FEATURES.forEach(f => {
+      const wrap = document.createElement("div"); wrap.className = "hs";
+      wrap.innerHTML = '<div class="hrow"><span class="small">' + f.label + '</span><span class="mono" style="font-size:12px" data-house-out="' + f.key + '">' + (f.step < 1 ? fmt(st.house[f.key], 2) : String(Math.round(st.house[f.key]))) + '</span></div>';
+      const inp = document.createElement("input");
+      inp.type = "range"; inp.min = f.min; inp.max = f.max; inp.step = f.step; inp.value = st.house[f.key];
+      inp.setAttribute("data-house-in", f.key);
+      inp.addEventListener("input", () => {
+        st.house[f.key] = f.step < 1 ? +inp.value : Math.round(+inp.value);
+        refresh();
+      });
+      wrap.appendChild(inp);
+      box.appendChild(wrap);
+    });
+  }
+  function drawScatter(){
+    paint(cvChart, +cvChart.dataset.h || 318, (ctx, W, H) => {
+      const fr = chart(ctx, W, H, {
+        xr: [11.2, 15.2], yr: [11.2, 15.2],
+        xticks: [11.5, 12.5, 13.5, 14.5], yticks: [11.5, 12.5, 13.5, 14.5],
+        xlabel: "真实 log(房价)", ylabel: "预测 log(房价)",
+        pad: { l: 52, r: 18, t: 18, b: 38 }
+      });
+      line(ctx, fr, [11.2, 15.2], [11.2, 15.2], { color: C.amber, width: 1.6, dash: [5, 4], alpha: .85 });
+      const pred = testPredLog[st.mode];
+      scatter(ctx, fr, testTrueLog, pred, { color: C.teal, r: 3.2, alpha: .62 });
+      const r2 = MODELS[st.mode].r2;
+      label(ctx, fr.x0 + 10, fr.y1 + 16, LABELS[st.mode] + " · R² = " + fmt(r2, 3) + " · MAE(log) = " + fmt(MODELS[st.mode].mae, 3), { color: C.tealD, size: 11.5, weight: 600 });
+    });
+  }
+
+  $$("#house-mode-seg button").forEach(b => b.addEventListener("click", () => {
+    st.mode = b.dataset.m;
+    $$("#house-mode-seg button").forEach(x => x.classList.toggle("on", x === b));
+    refresh();
+  }));
+  buildSliders();
+  MOD[6] = { show(){ refresh(); } };
+})();
+
+/* ================================================================== 07 confusion matrix + errors */
+(function(){
+  const cvCM = $("#cv-cm"), cvErr = $("#cv-errors");
+  const st = { mode: "count", sel: { r: 4, c: 9 }, errSel: 0, geomCM: null, geomErr: null };
+
+  function rowTotal(r){ return CM.matrix[r].reduce((a, b) => a + b, 0); }
+  function fmtPct(v){ return (v * 100).toFixed(1) + "%"; }
+  function drawCM(){
+    paint(cvCM, +cvCM.dataset.h || 480, (ctx, W, H) => {
+      const pad = { l: 42, r: 16, t: 18, b: 52 };
+      const size = Math.min(W - pad.l - pad.r, H - pad.t - pad.b);
+      const x0 = pad.l + (W - pad.l - pad.r - size) / 2;
+      const y0 = pad.t + (H - pad.t - pad.b - size) / 2;
+      const cell = size / 10;
+      st.geomCM = { x0, y0, cell, cols: 10, rows: 10 };
+      let maxCount = 0;
+      CM.matrix.forEach(row => row.forEach(v => { if(v > maxCount) maxCount = v; }));
+      for(let r = 0; r < 10; r++){
+        for(let c = 0; c < 10; c++){
+          const count = CM.matrix[r][c];
+          const rowSum = rowTotal(r) || 1;
+          const v = st.mode === "count" ? count : count / rowSum;
+          const t = st.mode === "count" ? Math.log1p(v) / Math.log1p(maxCount || 1) : Math.sqrt(v);
+          const mix = (a, b) => {
+            const ca = [238, 247, 245], cb = [10, 77, 71];
+            return "rgb(" + ca.map((u, i) => Math.round(u + (cb[i] - u) * Math.pow(t, .85))).join(",") + ")";
+          };
+          const X = x0 + c*cell, Y = y0 + r*cell;
+          ctx.fillStyle = mix();
+          ctx.fillRect(X + .8, Y + .8, cell - 1.6, cell - 1.6);
+          ctx.fillStyle = t > .6 ? "#eafaf5" : "#153b40";
+          ctx.font = font(cell > 34 ? 10.5 : 9.5, 500, true);
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          const text = st.mode === "count" ? String(count) : (t === 0 && count === 0 ? "0" : Math.round(v*100) + "%");
+          ctx.fillText(text, X + cell/2, Y + cell/2);
+          if(st.sel && st.sel.r === r && st.sel.c === c){
+            ctx.strokeStyle = "#be123c"; ctx.lineWidth = 2.4;
+            ctx.strokeRect(X + 1.8, Y + 1.8, cell - 3.6, cell - 3.6);
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 1;
+            ctx.strokeRect(X + .8, Y + .8, cell - 1.6, cell - 1.6);
+          }
+        }
+      }
+      ctx.fillStyle = C.muted; ctx.font = font(11);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for(let r = 0; r < 10; r++) ctx.fillText(String(r), x0 - 10, y0 + r*cell + cell/2);
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      for(let c = 0; c < 10; c++) ctx.fillText(String(c), x0 + c*cell + cell/2, y0 + size + 7);
+      ctx.font = font(11.5); ctx.fillStyle = C.muted; ctx.textBaseline = "bottom";
+      ctx.fillText("预测标签", x0 + size/2, H - 3);
+      ctx.save(); ctx.translate(14, y0 + size/2); ctx.rotate(-Math.PI/2);
+      ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("真实标签", 0, 0); ctx.restore();
+    });
+    $("#hint-cm").textContent = st.mode === "count" ? "数字 = 样本数" : "数字 = 该真实类别的百分比";
+  }
+
+  function updateInspector(){
+    const { r, c } = st.sel;
+    const count = CM.matrix[r][c], total = rowTotal(r) || 1;
+    $("#rd-cm-pos").textContent = "真实 " + r + " → 预测 " + c;
+    $("#rd-cm-count").textContent = String(count);
+    $("#rd-cm-share").textContent = fmtPct(count / total);
+    $("#rd-cm-recall").textContent = fmtPct(CM.recall[r]);
+    $("#rd-cm-prec").textContent = fmtPct(CM.precision[c]);
+    $("#rd-cm-txt").textContent = r === c
+      ? (count > 0 ? "对角线：真实 " + r + " 被正确认出。" : "这个格子是空的。")
+      : (count > 0 ? "混淆：真实 " + r + " 有 " + count + " 次被认成 " + c + "。" : "这对混淆没有出现。");
+    $("#rd-cm-acc").textContent = (CM.accuracy * 100).toFixed(1) + "%";
+    $("#rd-cm-errors").textContent = CM.errorCount + " / " + CM.testSize;
+  }
+  function buildPairs(){
+    const pairs = [];
+    for(let r = 0; r < 10; r++) for(let c = 0; c < 10; c++){
+      if(r !== c && CM.matrix[r][c] > 0) pairs.push({ r, c, n: CM.matrix[r][c] });
+    }
+    pairs.sort((a, b) => b.n - a.n);
+    const box = $("#cm-pairs");
+    box.innerHTML = "";
+    pairs.slice(0, 9).forEach(p => {
+      const b = document.createElement("button");
+      b.className = "digit-btn";
+      b.textContent = p.r + "→" + p.c + " (" + p.n + ")";
+      b.addEventListener("click", () => { st.sel = { r: p.r, c: p.c }; drawCM(); updateInspector(); });
+      box.appendChild(b);
+    });
+  }
+
+  function drawErrors(){
+    paint(cvErr, +cvErr.dataset.h || 330, (ctx, W, H) => {
+      const m = 10, gap = 8;
+      const cw = (W - 2*m - 2*gap) / 3, ch = (H - 2*m - 2*gap) / 3;
+      st.geomErr = { m, gap, cw, ch };
+      ERRORS.forEach((e, i) => {
+        const col = i % 3, row = Math.floor(i / 3);
+        const X = m + col*(cw + gap), Y = m + row*(ch + gap);
+        const s = Math.min(cw, ch - 22);
+        const gx = X + (cw - s)/2, gy = Y;
+        // draw digit grid
+        const g = { x0: gx, y0: gy, cell: s/28, gw: s, gh: s, cols: 28, rows: 28 };
+        drawGrayGrid(ctx, g, e.img);
+        ctx.strokeStyle = "rgba(139,163,172,.25)"; ctx.lineWidth = 1;
+        ctx.strokeRect(X + .5, Y - 2.5, cw - 1, ch - 1);
+        if(i === st.errSel){
+          ctx.strokeStyle = C.rose; ctx.lineWidth = 2.2;
+          ctx.strokeRect(X + .5, Y - 2.5, cw - 1, ch - 1);
+        }
+        ctx.fillStyle = i === st.errSel ? C.rose : C.muted;
+        ctx.font = font(11, 600, true);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(e.trueLabel + " → " + e.pred, X + cw/2, Y + s + 13);
+      });
+    });
+  }
+  function updateErr(){
+    const e = ERRORS[st.errSel];
+    const top = e.top.map(([k, p]) => k + "：" + (p * 100).toFixed(2) + "%").join("， ");
+    $("#err-detail").textContent = "测试样本 #" + e.index + "：真实是 " + e.trueLabel + "，模型预测成 " + e.pred + "。它给出的最高概率：" + top + "。";
+  }
+  function setErr(i){
+    st.errSel = i;
+    const e = ERRORS[i];
+    st.sel = { r: e.trueLabel, c: e.pred };
+    drawErrors(); drawCM(); updateInspector(); updateErr();
+  }
+
+  cvCM.addEventListener("mousemove", e => {
+    if(!st.geomCM) return;
+    const rect = cvCM.getBoundingClientRect();
+    const cell = cellAtXY(st.geomCM, e.clientX - rect.left, e.clientY - rect.top);
+    if(cell && (cell.r !== st.sel.r || cell.c !== st.sel.c)){
+      st.sel = { r: cell.r, c: cell.c };
+      drawCM(); updateInspector();
+    }
+  });
+  cvCM.addEventListener("click", e => {
+    if(!st.geomCM) return;
+    const rect = cvCM.getBoundingClientRect();
+    const cell = cellAtXY(st.geomCM, e.clientX - rect.left, e.clientY - rect.top);
+    if(cell){ st.sel = { r: cell.r, c: cell.c }; drawCM(); updateInspector(); }
+  });
+  cvErr.addEventListener("click", e => {
+    if(!st.geomErr) return;
+    const rect = cvErr.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const g = st.geomErr;
+    const col = Math.floor((mx - g.m) / (g.cw + g.gap));
+    const row = Math.floor((my - g.m) / (g.ch + g.gap));
+    if(col < 0 || col >= 3 || row < 0 || row >= 3) return;
+    const i = row*3 + col;
+    if(i < ERRORS.length) setErr(i);
+  });
+  $$("#cm-mode-seg button").forEach(b => b.addEventListener("click", () => {
+    st.mode = b.dataset.v;
+    $$("#cm-mode-seg button").forEach(x => x.classList.toggle("on", x === b));
+    drawCM();
+  }));
+
+  buildPairs();
+  MOD[7] = { show(){ drawCM(); updateInspector(); drawErrors(); updateErr(); } };
+})();
+
+/* ================================================================== boot */
+$$("#tabs .tab").forEach(btn => btn.addEventListener("click", () => setTab(+btn.dataset.p)));
+const startTab = parseInt((location.hash || "#0").slice(1), 10);
+setTab(Number.isFinite(startTab) && startTab >= 0 && startTab <= 7 ? startTab : 0, true);
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const m = MOD[current];
+    if(m && m.show) m.show();
+  }, 160);
+});
+window.addEventListener("keydown", e => {
+  if(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if(e.key >= "1" && e.key <= "8"){ setTab(+e.key - 1); e.preventDefault(); }
+});
+window.addEventListener("hashchange", () => {
+  const i = parseInt((location.hash || "#0").slice(1), 10);
+  if(i >= 0 && i <= 7 && i !== current) setTab(i, true);
+});
+})();
+
+</script>
+</body>
+</html>
