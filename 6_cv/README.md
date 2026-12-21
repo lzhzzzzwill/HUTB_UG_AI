@@ -6,6 +6,8 @@
 
 另配一个单文件、离线可用的交互式教学演示 [`cv_animation.html`](cv_animation.html)，把图像张量、卷积、池化、网络张量流、平移对比、旋转回归、多模态房价和混淆矩阵做成可操作页面。
 
+此外还有一个拓展实践 [`agent4video/`](agent4video/)：让多个 AI 编程助手用同一份 prompt 生成纯代码三维短片《云图》，详见下文「🎬 拓展任务：agent4video」一节。
+
 ### 四个实验
 
 | 实验 | 数据集 | 任务类型 | 传统方法基线 | CNN 模型 |
@@ -75,6 +77,39 @@
 - 05 的 Ridge 权重由本页用 Fashion-MNIST 旋转子集复算（3,000 训练 / 800 测试，α = 1，角度 −45°～45°；MAE ≈ 11.2°、RMSE ≈ 14.9°、R² ≈ 0.662）；不是 notebook 的 RotationCNN 结果。
 - 07 的混淆矩阵与错题来自本页复算的「像素展平 + 逻辑回归」（MNIST 训练 5,000 / 测试 1,000；准确率 88.9%）；notebook 的 CNN 训练结果未在本页运行。
 - 06 是合成教学数据（150 训练 / 50 测试，外观分 + 4 个表格特征 → log 房价），用来演示多模态融合的直觉，不是 SoCal 房价实测。
+
+---
+
+## 🎬 拓展任务：agent4video（AI 编程助手 × 纯代码 3D 短片）
+
+`agent4video/` 是在四个 notebook 实验之外的一个拓展实践：用同一份 [`prompt.md`](agent4video/prompt.md) 交给不同的 AI 编程助手，要求在不使用 AI 生图 / AI 视频模型、外部图片素材和现成音乐的前提下，以纯代码生成一部 60 秒、具有电影感的三维动画短片《云图》（Cloud Atlas）。
+
+### 任务要求（prompt 摘要）
+
+- **创作主题**：以大卫·米切尔小说《云图》为灵感，围绕生命之间的联系、自由意志、命运、善意的传递，以及个体行为对未来的影响展开，整体追求史诗感、宿命感、孤独感与人文主义精神。
+- **叙事结构**：采用小说式嵌套结构 `A → B → C → D → E → F → E → D → C → B → A`——太平洋帆船 → 作曲家与钢琴 → 黑胶唱片 → 养老院走廊 → 新首尔 → 后末日天文台 → 原路返回。
+- **技术栈**：Three.js 构建三维场景、模型与摄影机运动；C++ 编写高性能 CPU 离线渲染器；Python + NumPy 完成物理模拟与音频合成；OpenCV + FFmpeg 完成后期。针对 Apple Silicon M2 优化，多线程 / SIMD / 分区光栅化，不使用 GPU 与远程服务器。
+- **视觉风格**：真实三维空间与透视、自然光照与柔和阴影、物理材质与环境反射、大气散射、电影级景深与运动模糊、胶片颗粒与辉光等。
+
+### 各组提交
+
+| 参与模型 / 助手 | 提交内容 | 技术要点 |
+|------|------|------|
+| `antigravity+gemini4carbon-high` | `cloud_atlas_source.zip` | Three.js 场景 + C++20 BVH 光线追踪离线渲染器 + NumPy 频谱海洋与配乐；60 秒、2560×1088 @ 24fps |
+| `codex+gpt6.3astral-high` | `CloudAtlas-Cinema-Source.zip`（《云图·余音》） | Three.js r170 + Python 海浪/配乐 + C++ CPU 分区光栅化；2560×1088 @ 24fps，11 个镜头 |
+| `doubao+doubao2.1lite-high` | `cloud_atlas_film/` 完整源码 + `cloud_atlas.mp4` 成片 | C++17 CPU 软件光栅器 + Python/NumPy 配乐 + PIL 字幕 + FFmpeg 封装；60 秒、1280×544 @ 24fps；目前仓库内唯一带最终成片的版本 |
+| `dsh+deepseek v4.1flash(1215)-high` | `cloud_atlas_source.zip` | Three.js r170 + NumPy/SciPy FFT 海洋 + C++17 分块延迟光栅化 G-buffer + 原创配乐；60 秒、2560×1088 @ 24fps |
+
+### 查看与复现
+
+- 所有成片视频的汇总链接见 [`agent4video/README.md`](agent4video/README.md)。
+- `doubao+doubao2.1lite-high/cloud_atlas_film/` 直接包含源码与成片 `cloud_atlas.mp4`，可直接播放；复现步骤见其 [README](agent4video/doubao+doubao2.1lite-high/cloud_atlas_film/README.md)：
+  1. `bash build.sh` 编译 C++ 渲染器
+  2. `./renderer range 0 1439 frames/raw.rgb` 渲染 1440 帧（中间帧约 3GB）
+  3. `python3 audio/make_score.py` 合成 48kHz 立体声配乐
+  4. `python3 post/compose.py` 叠加字幕并封装 MP4
+- 其余三组为源码压缩包，解压后按各自 ZIP 内的 README 安装依赖并渲染；完整渲染需要较大的临时磁盘空间（中间帧可达数 GB）。
+- 此拓展不属于 notebook 的四个基础实验，不要求课堂必做，可作为课程设计或课后挑战。
 
 ---
 
