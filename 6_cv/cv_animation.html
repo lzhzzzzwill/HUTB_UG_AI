@@ -116,6 +116,11 @@ label.chk input{accent-color:var(--teal);width:14px;height:14px}
 .digit-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
 
 .kv{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:13px;margin-top:2px}
+.kv.wide{grid-template-columns:1fr;gap:2px}
+.kv.wide .k{margin-top:8px}
+.kv.wide .k:first-child{margin-top:0}
+.kv.wide .v{text-align:left;white-space:normal}
+.kv.wide .v.big{font-size:17px;line-height:1.35}
 .kv .k{color:var(--muted);min-width:0}
 .kv .v{font-family:var(--mono);font-size:13px;text-align:right;color:var(--ink);white-space:nowrap}
 .kv .v.big{font-size:19px;font-weight:600;color:var(--teal-d)}
@@ -168,7 +173,10 @@ details.qa .ans{margin-top:9px;font-size:13px;color:var(--ink2);border-top:1px d
 .fnode:hover{border-color:#9dc6c0;background:#f8fcfb}
 .fnode.on{border-color:var(--teal);background:var(--teal-l);box-shadow:inset 3px 0 0 var(--teal)}
 .fnode .fdot{width:8px;height:8px;border-radius:50%;background:#c6d9dc;flex:0 0 auto}
-.fnode.on .fdot{background:var(--teal)}
+.fnode.on .fdot{background:var(--teal);animation:dotPulse 1.2s ease-out infinite}
+.fnode.on{animation:flowPulse 1.6s ease-in-out infinite}
+@keyframes flowPulse{0%,100%{transform:translateX(0);box-shadow:inset 3px 0 0 var(--teal),0 0 0 0 rgba(15,118,110,.16)}50%{transform:translateX(2px);box-shadow:inset 3px 0 0 var(--teal),0 4px 14px rgba(15,118,110,.18)}}
+@keyframes dotPulse{0%{box-shadow:0 0 0 0 rgba(15,118,110,.45)}70%{box-shadow:0 0 0 8px rgba(15,118,110,0)}100%{box-shadow:0 0 0 0 rgba(15,118,110,0)}}
 .fnode .fname{font-size:12.5px;font-weight:600;min-width:88px}
 .fnode .ftype{font-size:11.5px;color:var(--muted);flex:1;min-width:0;font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fnode .fshape{font-size:11.5px;color:var(--teal-d);font-family:var(--mono);white-space:nowrap}
@@ -242,17 +250,17 @@ footer a{color:var(--muted)}
     <div>
       <div class="kicker">06 · 计算机视觉 / computer vision</div>
       <h1>计算机视觉：让网络看见图像</h1>
-      <p>从一张 28×28 的手写数字出发，看图像怎样变成张量、3×3 的卷积核怎样滑过局部、池化怎样缩小尺寸；再把同一套 CNN 骨架用到旋转角度回归与“图像 + 表格”的多模态房价预测。</p>
+      <p>从一张 CIFAR-10 的 3×32×32 彩色图像出发（三原色通道看得更清楚），看图像怎样变成张量、3×3×3 的卷积核怎样自动滑过局部、池化怎样缩小尺寸、张量怎样逐层流过一个 CNN；再对比旋转角度回归与“图像 + 表格”的多模态房价预测。</p>
     </div>
     <div class="side">
       <div class="files"><a href="6_teach_cv.ipynb">6_teach_cv.ipynb</a><span>4 个实验 · CIFAR-10 / MNIST / Fashion-MNIST / House Prices</span><span>传统基线 vs CNN</span></div>
     </div>
   </div>
   <div class="chips">
-    <span class="chip">MNIST 真实样本 <b>28×28</b></span>
-    <span class="chip">CIFAR-10 <b>3×32×32</b></span>
-    <span class="chip">卷积核 <b>3×3</b></span>
-    <span class="chip">离线可交互</span>
+    <span class="chip">CIFAR-10 彩色样本 <b>3×32×32</b></span>
+    <span class="chip">三原色通道 <b>R / G / B</b></span>
+    <span class="chip">卷积核 <b>3×3×3</b></span>
+    <span class="chip">自动动态演示</span>
   </div>
 </header>
 
@@ -270,66 +278,46 @@ footer a{color:var(--muted)}
 <!-- ============================== 00 ============================== -->
 <section class="panel on" id="p0">
   <div class="phead"><span class="num">00</span><div>
-    <h2>一张图片，在模型眼里是什么？</h2>
-    <p>模型不“看”图像，它读到的是一张数字表，形状为 [C, H, W]。先看 MNIST 的 1×28×28 灰度数字和 CIFAR-10 的 3×32×32 彩色图像，再把像素拉成一条向量。</p>
+    <h2>一张彩色图片，在模型眼里是什么？</h2>
+    <p>模型不“看”图像，它读到的是一张数字表，形状为 [C, H, W]。以 CIFAR-10 的 3×32×32 彩色图为例子：三原色 R/G/B 是三个 32×32 矩阵叠在一起，展平后是 3,072 维向量。</p>
   </div></div>
   <div class="grid2">
     <div>
       <div class="card">
-        <div class="c-title"><h3>MNIST 手写数字 · 1 × 28 × 28</h3><span class="hint" id="hint-mnist">数字 5</span></div>
-        <div class="split2">
-          <div>
-            <div class="cv-holder hoverable"><canvas id="cv-mnist" data-h="356"></canvas></div>
-            <div class="cap">悬停查看像素坐标 (h,w) 与强度；右侧换一张真实测试图</div>
-          </div>
-          <div>
-            <div class="mini-title">选一张真实 MNIST 测试图</div>
-            <div class="digit-btns" id="mnist-btns"></div>
-            <div class="controls plain" style="margin-top:12px">
-              <button class="btn mini" id="btn-shuffle">打乱像素</button>
-              <button class="btn mini" id="btn-unshuffle">还原空间</button>
-            </div>
-            <div class="note warn" id="shuffle-note" style="margin-top:12px;font-size:12px">展平后的向量只记得“第 i 个像素是多少”，不知道谁和谁相邻。把像素位置打乱，向量的数值一个不少，但图像已经不是数字。</div>
-          </div>
-        </div>
-      </div>
-      <div class="card">
         <div class="c-title"><h3>CIFAR-10 彩色图像 · 3 × 32 × 32</h3><span class="hint" id="hint-cifar">benz · automobile</span></div>
         <div class="split2">
           <div>
-            <div class="cv-holder hoverable"><canvas id="cv-cifar" data-h="244"></canvas></div>
-            <div class="cap">悬停查看某个像素的 RGB 值</div>
+            <div class="cv-holder hoverable"><canvas id="cv-cifar" data-h="330"></canvas></div>
+            <div class="cap">悬停查看像素的 R/G/B 值；点「打乱像素」看空间结构怎么丢失</div>
           </div>
           <div>
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
-              <div><canvas id="cv-ch-r" data-h="82"></canvas><div class="cap">R</div></div>
-              <div><canvas id="cv-ch-g" data-h="82"></canvas><div class="cap">G</div></div>
-              <div><canvas id="cv-ch-b" data-h="82"></canvas><div class="cap">B</div></div>
+              <div><canvas id="cv-ch-r" data-h="92"></canvas><div class="cap">R 红通道</div></div>
+              <div><canvas id="cv-ch-g" data-h="92"></canvas><div class="cap">G 绿通道</div></div>
+              <div><canvas id="cv-ch-b" data-h="92"></canvas><div class="cap">B 蓝通道</div></div>
             </div>
             <div class="mini-title" style="margin-top:12px">换一张 CIFAR-10 测试图片</div>
             <div class="digit-btns" id="cifar-btns"></div>
-            <div class="note" style="margin-top:12px;font-size:12px">同一张图在程序里是三个 32×32 矩阵叠在一起。PyTorch 用 [C,H,W]：先通道，再高，再宽。</div>
+            <div class="controls plain" style="margin-top:12px">
+              <button class="btn mini" id="btn-cifar-shuffle">打乱像素</button>
+              <button class="btn mini" id="btn-cifar-unshuffle">还原空间</button>
+            </div>
+            <div class="note" style="margin-top:12px;font-size:12px">同一张图在程序里是三个 32×32 矩阵叠在一起（各 1,024 个值，共 3,072 个）。PyTorch 用 [C,H,W]：先通道，再高，再宽。</div>
           </div>
         </div>
       </div>
     </div>
     <div>
       <div class="card">
-        <div class="c-title"><h3>刚才悬停的那个像素</h3><span class="hint">MNIST</span></div>
+        <div class="c-title"><h3>刚才悬停的那个像素</h3><span class="hint" id="rd-cifar-pos">—</span></div>
         <div class="kv">
-          <span class="k">输入张量形状</span><span class="v">[1, 28, 28]</span>
-          <span class="k">元素个数</span><span class="v">784</span>
+          <span class="k">输入张量形状</span><span class="v">[3, 32, 32]</span>
+          <span class="k">元素个数</span><span class="v">3 × 1,024 = 3,072</span>
           <span class="k">像素 (h, w)</span><span class="v" id="rd-pos">—</span>
-          <span class="k">摊平后下标 i = h·28 + w</span><span class="v" id="rd-idx">—</span>
-          <span class="k">原始强度（0–255）</span><span class="v" id="rd-raw">—</span>
-          <span class="k">标准化后 (v/255 − 0.1307) / 0.3081</span><span class="v" id="rd-norm">—</span>
-        </div>
-        <div class="rule"></div>
-        <div class="c-title" style="margin:0 0 6px"><h3 style="font-size:13px">CIFAR-10 像素</h3><span class="hint" id="rd-cifar-pos">—</span></div>
-        <div class="kv">
-          <span class="k">输出形状</span><span class="v">[3, 32, 32]</span>
-          <span class="k">元素个数</span><span class="v">3,072</span>
-          <span class="k">RGB 三通道（0–255）</span><span class="v" id="rd-rgb">—</span>
+          <span class="k">RGB 三通道（0–255）</span><span class="v big" id="rd-rgb">—</span>
+          <span class="k">展平下标（R / G / B）</span><span class="v" id="rd-idx-r">—</span>
+          <span class="k">通道内偏移 p = h·32 + w</span><span class="v" id="rd-idx-gb">—</span>
+          <span class="k">标准化后（按通道均值/方差）</span><span class="v" id="rd-norm-rgb">—</span>
         </div>
       </div>
       <div class="card">
@@ -345,6 +333,10 @@ footer a{color:var(--muted)}
         </table>
         <div class="note" style="margin-top:11px">传统方法把图像 <b>展平</b> 成 784 或 3,072 维向量；CNN 保持 [C,H,W] 的二维排列，让卷积核在邻域上滑动。实验 4 还把图像和 4 个结构化特征（bed、bath、sqft、n_citi）拼在一起。</div>
       </div>
+      <div class="card">
+        <div class="c-title"><h3>为什么先看三原色？</h3></div>
+        <div class="note">同一个像素有 R、G、B 三个强度；三个通道叠起来才还原彩色图像。后面的卷积会在三个通道上各滑一次，再分别输出 R/G/B 三张特征图。</div>
+      </div>
     </div>
   </div>
 </section>
@@ -352,65 +344,65 @@ footer a{color:var(--muted)}
 <!-- ============================== 01 ============================== -->
 <section class="panel" id="p1">
   <div class="phead"><span class="num">01</span><div>
-    <h2>卷积：一个 3×3 的核，滑过整张图</h2>
-    <p>输出格 (i, j) 只读取输入里对应的 3×3 邻域：9 对数字相乘再求和，得到特征图上的一个数。同一个核在每一个位置复用同一组权重。</p>
+    <h2>卷积：一个 3×3×3 的核，滑过整张彩色图</h2>
+    <p>输出格 (i, j) 读取输入里对应的 3×3×3 邻域：每个通道各有 9 对数字相乘再求和，得到 R/G/B 三张特征图上的一个数。同一个核在每一个位置复用同一组权重，三原色让边缘和纹理看得更清楚。</p>
   </div></div>
   <div class="grid2">
     <div class="card">
-      <div class="c-title"><h3>输入 → 卷积 → 特征图</h3><span class="hint" id="hint-conv">stride 1 · padding 1 · ReLU 后</span></div>
+      <div class="c-title"><h3>CIFAR-10 输入 → 卷积 → RGB 特征图</h3><span class="hint" id="hint-conv">自动扫描 · stride 1 · padding 1 · ReLU 后</span></div>
       <div class="dual-canvas">
         <div>
           <div class="cv-holder hoverable"><canvas id="cv-conv-in" data-h="336"></canvas></div>
-          <div class="cap" id="cap-conv-in">输入 28×28 · 橙色框是当前 3×3 窗口</div>
+          <div class="cap" id="cap-conv-in">CIFAR-10 输入 32×32×3 · 琥珀框是当前 3×3×3 窗口</div>
         </div>
         <div>
           <div class="cv-holder hoverable"><canvas id="cv-conv-out" data-h="336"></canvas></div>
-          <div class="cap" id="cap-conv-out">输出特征图 · 悬停任意格子查看它怎么算</div>
+          <div class="cap" id="cap-conv-out">输出特征图 32×32×3 · 悬停可暂停查看</div>
         </div>
       </div>
       <div class="controls">
-        <div class="ctl"><span class="lbl">数字</span><div class="digit-btns" id="conv-digit-btns"></div></div>
+        <div class="ctl"><span class="lbl">图片</span><div class="digit-btns" id="conv-sample-btns"></div></div>
         <div class="ctl"><span class="lbl">卷积核</span><div class="seg" id="kernel-seg"></div></div>
+        <div class="ctl"><span class="lbl">显示通道</span><div class="seg" id="conv-ch-seg"><button data-v="rgb" class="on">RGB 合成</button><button data-v="0">R</button><button data-v="1">G</button><button data-v="2">B</button></div></div>
         <div class="ctl"><span class="lbl">步长 S</span><div class="seg" id="stride-seg"><button data-v="1" class="on">1</button><button data-v="2">2</button></div></div>
         <div class="ctl"><span class="lbl">填充 P</span><div class="seg" id="pad-seg"><button data-v="0">0</button><button data-v="1" class="on">1</button></div></div>
         <label class="chk"><input type="checkbox" id="ck-relu" checked>ReLU</label>
-        <button class="btn mini primary" id="btn-scan">▶ 扫描</button>
+        <button class="btn mini primary" id="btn-scan">❚❚ 自动扫描</button>
       </div>
     </div>
     <div>
       <div class="card">
-        <div class="c-title"><h3>当前卷积核</h3><span class="hint">3×3 · 权重共享</span></div>
+        <div class="c-title"><h3>当前卷积核</h3><span class="hint">3×3×3 · 权重共享</span></div>
         <div class="kernel-row">
           <div class="mini-matrix" id="k-mat"></div>
           <div class="kv" style="flex:1;min-width:130px">
             <span class="k">名称</span><span class="v" id="rd-kname">垂直边缘</span>
-            <span class="k">权重个数</span><span class="v">9（+1 bias）</span>
-            <span class="k">复用位置数</span><span class="v" id="rd-kreuse">784</span>
+            <span class="k">权重个数</span><span class="v">3×3×3 = 27（每通道 +1 bias）</span>
+            <span class="k">复用位置数</span><span class="v" id="rd-kreuse">1024</span>
           </div>
         </div>
       </div>
       <div class="card">
-        <div class="c-title"><h3>选中的输出格 (i, j)</h3><span class="hint" id="rd-opos">(14, 14)</span></div>
+        <div class="c-title"><h3>选中的输出格 (i, j)</h3><span class="hint" id="rd-opos">(16, 16)</span></div>
         <div class="kv">
           <span class="k">输入窗口左上角 (h₀, w₀)</span><span class="v" id="rd-win">—</span>
-          <span class="k">9 个乘加之和</span><span class="v big" id="rd-sum">—</span>
-          <span class="k">加偏置 b = 0 后</span><span class="v" id="rd-bias">—</span>
-          <span class="k">激活后输出</span><span class="v" id="rd-act">—</span>
+          <span class="k">三通道 9 个乘加之和（R / G / B）</span><span class="v big" id="rd-sum">—</span>
+          <span class="k">ReLU 后（R / G / B）</span><span class="v" id="rd-act">—</span>
         </div>
         <div class="mm-row">
-          <div><div class="mini-title">输入窗口 x</div><div class="mini-matrix" id="win-mat"></div></div>
-          <div><div class="mini-title">乘积 x·k</div><div class="mini-matrix" id="prod-mat"></div></div>
+          <div><div class="mini-title" id="win-title">输入窗口 x（R 通道）</div><div class="mini-matrix" id="win-mat"></div></div>
+          <div><div class="mini-title" id="prod-title">乘积 x·k（R 通道）</div><div class="mini-matrix" id="prod-mat"></div></div>
         </div>
         <div class="small" id="rd-formula" style="margin-top:9px"></div>
       </div>
       <div class="card">
         <div class="c-title"><h3>为什么要“滑”而不是“全连接”</h3></div>
         <div class="kv">
-          <span class="k">这个卷积核的权重</span><span class="v">9 个</span>
-          <span class="k">每个输出位置独立 3×3 权重</span><span class="v" id="rd-local">7,056</span>
-          <span class="k">全连接 28×28 → 28×28</span><span class="v">614,656</span>
+          <span class="k">这个卷积核的权重</span><span class="v">3 通道 × 9 = 27 个</span>
+          <span class="k">每个输出位置独立 3×3×3 权重</span><span class="v" id="rd-local">27,648</span>
+          <span class="k">全连接 3,072 → 1,024</span><span class="v">3,146,752</span>
         </div>
-        <div class="note" style="margin-top:10px">同一组 9 个权重在整张图上重复使用（<b>权重共享</b>），每个输出只连接 3×3 邻域（<b>局部连接</b>）。卷积核是教学用固定核，不是训练得到的权重。</div>
+        <div class="note" style="margin-top:10px">同一组 3×3 空间核在整张图的 1,024 个位置重复使用，并对 R/G/B 三个通道各做一次（<b>权重共享 + 局部连接</b>）。卷积核是教学用固定核，不是训练得到的权重；切换 R/G/B 可以分别看三张特征图。</div>
       </div>
     </div>
   </div>
@@ -420,48 +412,49 @@ footer a{color:var(--muted)}
 <section class="panel" id="p2">
   <div class="phead"><span class="num">02</span><div>
     <h2>池化与感受野：尺寸怎样逐层缩小</h2>
-    <p>卷积得到 28×28 的特征图后，2×2 的最大池化在每个小窗口里只留一个最大值。特征图缩小一半，但下一个格子“看见”的输入范围反而更大。</p>
+    <p>卷积得到 32×32×3 的 RGB 特征图后，2×2 的最大池化在每个通道的每个小窗口里只留一个最大值。特征图缩小一半，但下一个格子“看见”的输入范围反而更大。</p>
   </div></div>
   <div class="grid2">
     <div class="card">
-      <div class="c-title"><h3>输入 → 卷积 → 池化</h3><span class="hint" id="hint-pool">垂直边缘核 · 2×2 最大池化</span></div>
+      <div class="c-title"><h3>CIFAR-10 RGB：输入 → 卷积 → 池化</h3><span class="hint" id="hint-pool">RGB · 垂直边缘核 · 2×2 最大池化</span></div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start">
-        <div><div class="cv-holder"><canvas id="cv-pool-in" data-h="235"></canvas></div><div class="cap">输入 28×28 · 橙框 4×4 感受野</div></div>
-        <div><div class="cv-holder"><canvas id="cv-pool-conv" data-h="235"></canvas></div><div class="cap">Conv + ReLU 28×28</div></div>
-        <div><div class="cv-holder hoverable"><canvas id="cv-pool-out" data-h="235"></canvas></div><div class="cap">Pool 14×14 · 点任意格子</div></div>
+        <div><div class="cv-holder"><canvas id="cv-pool-in" data-h="235"></canvas></div><div class="cap">输入 32×32×3 · 琥珀框 4×4 感受野</div></div>
+        <div><div class="cv-holder"><canvas id="cv-pool-conv" data-h="235"></canvas></div><div class="cap">Conv + ReLU 32×32×3</div></div>
+        <div><div class="cv-holder hoverable"><canvas id="cv-pool-out" data-h="235"></canvas></div><div class="cap">Pool 16×16×3 · 自动扫描 / 悬停可看格子</div></div>
       </div>
       <div class="controls">
-        <div class="ctl"><span class="lbl">数字</span><div class="digit-btns" id="pool-digit-btns"></div></div>
+        <div class="ctl"><span class="lbl">图片</span><div class="digit-btns" id="pool-sample-btns"></div></div>
         <div class="ctl"><span class="lbl">池化方式</span><div class="seg" id="pool-seg"><button data-v="max" class="on">最大池化</button><button data-v="avg">平均池化</button></div></div>
+        <button class="btn mini primary" id="btn-pool-scan">❚❚ 自动扫描</button>
       </div>
-      <div class="note" style="margin-top:12px">池化没有可训练的权重：最大池化只保留每个 2×2 窗口里的最大值（反向传播时梯度也只通向那个最大值的位置）；平均池化则取四个数的平均。</div>
+      <div class="note" style="margin-top:12px">池化没有可训练的权重：最大池化只保留每个通道 2×2 窗口里的最大值（反向传播时梯度也只通向那个最大值的位置）；平均池化则取四个数的平均。三个通道各自池化，再合成 RGB 特征图。</div>
     </div>
     <div>
       <div class="card">
         <div class="c-title"><h3>选中的池化格 (r, c)</h3><span class="hint" id="rd-pool-pos">(6, 6)</span></div>
-        <div class="kv">
+        <div class="kv wide">
           <span class="k">2×2 卷积输出窗口</span><span class="v" id="rd-pool-win">—</span>
-          <span class="k">窗口里的 4 个值</span><span class="v" id="rd-pool-vals">—</span>
-          <span class="k">池化结果</span><span class="v big" id="rd-pool-val">—</span>
-          <span class="k">它看到的输入感受野</span><span class="v" id="rd-pool-rf">4 × 4 = 16 像素</span>
+          <span class="k">窗口里的 4 个值（R/G/B）</span><span class="v" id="rd-pool-vals" style="white-space:normal">—</span>
+          <span class="k">池化结果（R/G/B）</span><span class="v big" id="rd-pool-val">—</span>
+          <span class="k">它看到的输入感受野</span><span class="v" id="rd-pool-rf">4 × 4 = 16 像素 / 通道</span>
         </div>
         <div class="rule"></div>
-        <div class="small" id="rd-pool-note">最大池化选出了 2×2 窗口里的最大值；它对应的卷积格各自看过 3×3 的输入，并起来就是 4×4。</div>
+        <div class="small" id="rd-pool-note">最大池化在每个通道的 2×2 窗口里各取最大值；它对应的卷积格各自看过 3×3 的输入，并起来就是 4×4。</div>
       </div>
       <div class="card">
-        <div class="c-title"><h3>SimpleMNISTCNN 的形状变化</h3><span class="hint">与 notebook 一致</span></div>
+        <div class="c-title"><h3>SimpleCNN (CIFAR-10) 的形状变化</h3><span class="hint">与 notebook 一致</span></div>
         <table class="tbl">
           <thead><tr><th>步骤</th><th>形状 [C,H,W]</th><th>参数</th></tr></thead>
           <tbody>
-            <tr><td class="txt">输入</td><td>[1, 28, 28]</td><td>0</td></tr>
-            <tr><td class="txt">Conv1 3×3, p=1</td><td>[16, 28, 28]</td><td>160</td></tr>
-            <tr><td class="txt">MaxPool 2×2</td><td>[16, 14, 14]</td><td>0</td></tr>
-            <tr><td class="txt">Conv2 3×3, p=1</td><td>[32, 14, 14]</td><td>4,640</td></tr>
-            <tr><td class="txt">MaxPool 2×2</td><td>[32, 7, 7]</td><td>0</td></tr>
-            <tr><td class="txt">展平</td><td>[1568]</td><td>0</td></tr>
+            <tr><td class="txt">输入</td><td>[3, 32, 32]</td><td>0</td></tr>
+            <tr><td class="txt">Conv1 3×3, p=1</td><td>[16, 32, 32]</td><td>448</td></tr>
+            <tr><td class="txt">MaxPool 2×2</td><td>[16, 16, 16]</td><td>0</td></tr>
+            <tr><td class="txt">Conv2 3×3, p=1</td><td>[32, 16, 16]</td><td>4,640</td></tr>
+            <tr><td class="txt">MaxPool 2×2</td><td>[32, 8, 8]</td><td>0</td></tr>
+            <tr><td class="txt">展平</td><td>[2048]</td><td>0</td></tr>
           </tbody>
         </table>
-        <div class="note" style="margin-top:10px">再做一次卷积和池化：感受野从 3×3 → 4×4 → 6×6 → 7×7。到第二层池化，一个格子已经能看到输入里 7×7 的范围。</div>
+        <div class="note" style="margin-top:10px">感受野逐层扩大：Conv1 每个格看 3×3，经过 2×2 池化变成 4×4，Conv2 后约 8×8，再池化后约 10×10。到第二层池化，一个格子已经能看到输入里约 10×10 的范围。</div>
       </div>
     </div>
   </div>
@@ -471,7 +464,7 @@ footer a{color:var(--muted)}
 <section class="panel" id="p3">
   <div class="phead"><span class="num">03</span><div>
     <h2>一张图穿过 CNN：张量流与参数量</h2>
-    <p>notebook 的每个 CNN 都在打印“输入是什么形状、每层变成什么形状、有多少参数”。点任意一层看它的公式，切换模型比较四种任务的网络。</p>
+    <p>notebook 的每个 CNN 都在打印“输入是什么形状、每层变成什么形状、有多少参数”。自动动画会让高亮沿着数据流逐层前进；点任意一层可暂停并查看它的公式，切换模型比较不同任务的网络。</p>
   </div></div>
   <div class="grid2">
     <div class="card">
@@ -480,7 +473,7 @@ footer a{color:var(--muted)}
       <div class="flow" id="flow"></div>
       <div class="controls">
         <button class="btn mini primary" id="btn-flow-play">▶ 逐层前向</button>
-        <span class="small" id="flow-tip">从输入一路点到输出，看形状和参数量怎么变。</span>
+        <span class="small" id="flow-tip">自动逐层前向中；点任意层可暂停查看公式、形状与参数量。</span>
       </div>
     </div>
     <div>
@@ -506,11 +499,11 @@ footer a{color:var(--muted)}
 <section class="panel" id="p4">
   <div class="phead"><span class="num">04</span><div>
     <h2>为什么卷积：同一个形状，平移到哪里都认识</h2>
-    <p>把同一张手写数字 1 左右平移。展平后的线性模型把每个像素位置都当成独立特征，位置一变分数就掉；3×3 卷积核在每个位置复用同一组权重，所以响应还在。</p>
+    <p>把同一张 CIFAR-10 彩色图片左右平移。展平后的线性模型把每个像素位置都当成独立特征，位置一变分数就掉；3×3 卷积核在每个位置复用同一组权重，三个通道的响应合成后依然醒目。</p>
   </div></div>
   <div class="grid2">
     <div class="card">
-      <div class="c-title"><h3>把数字向右 / 向左平移</h3><span class="hint">真实 MNIST 测试样本 · 数字 1</span></div>
+      <div class="c-title"><h3>把彩色图片向右 / 向左平移</h3><span class="hint">CIFAR-10 真实样本 · RGB 三通道</span></div>
       <div class="dual-canvas">
         <div>
           <div class="cv-holder"><canvas id="cv-shift-digit" data-h="295"></canvas></div>
@@ -518,13 +511,13 @@ footer a{color:var(--muted)}
         </div>
         <div>
           <div class="cv-holder"><canvas id="cv-shift-feat" data-h="295"></canvas></div>
-          <div class="cap">垂直边缘核的 ReLU 响应（同一组 9 个权重）</div>
+          <div class="cap">垂直边缘核的 ReLU 响应（R/G/B 三通道合成）</div>
         </div>
       </div>
       <div class="controls">
         <div class="ctl"><span class="lbl">水平平移 Δx</span><input type="range" id="sl-shift" min="-4" max="4" step="1" value="0"><span class="mono" id="lb-shift" style="width:38px;text-align:right">0</span></div>
         <button class="btn mini" id="btn-shift-zero">回到中心</button>
-        <button class="btn mini" id="btn-shift-play">▶ 自动平移</button>
+        <button class="btn mini" id="btn-shift-play">❚❚ 暂停自动平移</button>
       </div>
     </div>
     <div>
@@ -533,19 +526,19 @@ footer a{color:var(--muted)}
         <div class="kv">
           <span class="k">水平平移 Δx</span><span class="v" id="rd-shift">0 像素</span>
           <span class="k">展平模板余弦相似度</span><span class="v big" id="rd-sim">1.000</span>
-          <span class="k">垂直边缘最大响应</span><span class="v big" id="rd-vmax">—</span>
+          <span class="k">垂直边缘最大响应（三通道）</span><span class="v big" id="rd-vmax">—</span>
           <span class="k">最大响应出现的位置</span><span class="v" id="rd-vpos">—</span>
         </div>
         <div class="rule"></div>
         <div class="kv">
-          <span class="k">全连接 784 → 128 的参数</span><span class="v">100,480</span>
-          <span class="k">Conv 1→16, 3×3 的参数</span><span class="v">160</span>
-          <span class="k">简单卷积核的权重</span><span class="v">9（+1 bias）</span>
+          <span class="k">全连接 3,072 → 128 的参数</span><span class="v">393,344</span>
+          <span class="k">Conv 3→16, 3×3 的参数</span><span class="v">448</span>
+          <span class="k">简单卷积核的权重</span><span class="v">3 通道 × 9 = 27（+3 bias）</span>
         </div>
       </div>
       <div class="card">
         <div class="c-title"><h3>两种模型差在哪</h3></div>
-        <div class="note"><b>展平 + 线性层：</b>每个输入像素都有自己的一票，模板只对“中心对齐”的图打高分。<br><b>卷积核：</b>同一组 3×3 权重在 28×28=784 个位置复用；竖线无论出现在左、中、右，都会被同一个核检测到，只是响应位置跟着移动。</div>
+        <div class="note"><b>展平 + 线性层：</b>每个输入像素都有自己的一票，模板只对“中心对齐”的图打高分。<br><b>卷积核：</b>同一组 3×3 权重在 32×32=1,024 个位置复用（R/G/B 三个通道各做一次）；图形无论出现在左、中、右，都会被同一个核检测到，只是响应位置跟着移动。</div>
         <div class="small" style="margin-top:9px">这里只演示水平平移（不旋转、不缩放）；卷积核是固定边缘核，不是训练出来的。它展示的是 CNN 的结构先验，而不是分类准确率。</div>
       </div>
     </div>
@@ -749,7 +742,7 @@ footer a{color:var(--muted)}
 </section>
 
 <footer>
-  <div>数据口径：MNIST 样本与错误样本来自 MNIST 测试集；混淆矩阵与 Ridge 旋转回归为本页在对应子集上的复算（逻辑回归 5,000 训练 / 1,000 测试；Ridge α=1，3,000 训练 / 800 测试）。CIFAR-10 图片取自 <span class="mono">saved_models_cifar/test/</span> 的 32×32 缩略图。房价页为合成教学数据。notebook 的 CNN 训练与准确率未在本页运行。</div>
+  <div>数据口径：00–04 的图像张量、卷积、池化、张量流与平移演示使用 CIFAR-10 彩色样本（3×32×32，取自 <span class="mono">saved_models_cifar/test/</span> 的 32×32 缩略图）；05 旋转回归使用 Fashion-MNIST（Ridge α=1，3,000 训练 / 800 测试）；07 混淆矩阵使用 MNIST（逻辑回归 5,000 训练 / 1,000 测试）。房价页为合成教学数据。notebook 的 CNN 训练与准确率未在本页运行。</div>
   <div style="white-space:nowrap">键盘 <b class="mono">1–8</b> 切换章节 · 地址栏 <b class="mono">#4</b> 直达</div>
 </footer>
 </div><!-- /wrap -->
@@ -1079,6 +1072,97 @@ function reluArr(arr, on){
   return out;
 }
 
+/* -------- RGB (CIFAR-10) helpers -------- */
+function conv2dRGB(img, inRows, inCols, kernel, pad, stride){
+  const outRows = Math.floor((inRows + 2*pad - 3) / stride) + 1;
+  const outCols = Math.floor((inCols + 2*pad - 3) / stride) + 1;
+  const n = outRows * outCols;
+  const ch = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+  const maxAbs = [0, 0, 0];
+  for(let r = 0; r < outRows; r++){
+    for(let c = 0; c < outCols; c++){
+      let sr = 0, sg = 0, sb = 0;
+      for(let kr = 0; kr < 3; kr++){
+        for(let kc = 0; kc < 3; kc++){
+          const ir = r*stride - pad + kr, ic = c*stride - pad + kc;
+          if(ir >= 0 && ir < inRows && ic >= 0 && ic < inCols){
+            const idx = (ir*inCols + ic) * 3;
+            const k = kernel[kr*3 + kc];
+            sr += img[idx] / 255 * k;
+            sg += img[idx+1] / 255 * k;
+            sb += img[idx+2] / 255 * k;
+          }
+        }
+      }
+      const oi = r*outCols + c;
+      ch[0][oi] = sr; ch[1][oi] = sg; ch[2][oi] = sb;
+      if(Math.abs(sr) > maxAbs[0]) maxAbs[0] = Math.abs(sr);
+      if(Math.abs(sg) > maxAbs[1]) maxAbs[1] = Math.abs(sg);
+      if(Math.abs(sb) > maxAbs[2]) maxAbs[2] = Math.abs(sb);
+    }
+  }
+  return { ch, rows: outRows, cols: outCols, maxAbs };
+}
+function maxPosOf(arr){
+  let m = 0;
+  for(let i = 0; i < arr.length; i++) if(arr[i] > m) m = arr[i];
+  return m || 1;
+}
+function drawRGBFeature(ctx, geom, chans, maxPos, relu, signedMax){
+  const {x0, y0, cell, cols, rows} = geom;
+  const gap = cell >= 9 ? .4 : 0;
+  if(relu){
+    ctx.fillStyle = "#07151d";
+    ctx.fillRect(x0, y0, geom.gw, geom.gh);
+  }
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const i = r*cols + c;
+      let rr, gg, bb;
+      if(relu){
+        const nr = maxPos[0] > 1e-9 ? Math.pow(clamp(chans[0][i] / maxPos[0], 0, 1), .72) : 0;
+        const ng = maxPos[1] > 1e-9 ? Math.pow(clamp(chans[1][i] / maxPos[1], 0, 1), .72) : 0;
+        const nb = maxPos[2] > 1e-9 ? Math.pow(clamp(chans[2][i] / maxPos[2], 0, 1), .72) : 0;
+        rr = Math.round(255*nr); gg = Math.round(255*ng); bb = Math.round(255*nb);
+      } else {
+        const m = signedMax || Math.max(maxPos[0], maxPos[1], maxPos[2], 1e-6);
+        rr = Math.round(128 + 127 * clamp(chans[0][i] / m, -1, 1));
+        gg = Math.round(128 + 127 * clamp(chans[1][i] / m, -1, 1));
+        bb = Math.round(128 + 127 * clamp(chans[2][i] / m, -1, 1));
+      }
+      ctx.fillStyle = "rgb(" + rr + "," + gg + "," + bb + ")";
+      ctx.fillRect(x0 + c*cell, y0 + r*cell, cell - gap, cell - gap);
+    }
+  }
+  ctx.strokeStyle = "rgba(139,163,172,.45)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x0 - .5, y0 - .5, geom.gw + 1, geom.gh + 1);
+}
+function drawChannelHeat(ctx, geom, vals, cols, rows, maxAbs, ch, relu){
+  const {x0, y0, cell} = geom;
+  const gap = cell >= 9 ? .4 : 0;
+  const light = [[253,245,243],[243,251,245],[243,247,254]][ch];
+  const strong = [[185,28,28],[21,128,61],[29,78,216]][ch];
+  const neg = [92,102,120];
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const v = vals[r*cols + c];
+      let col;
+      if(relu && v <= 0){ col = [246,250,250]; }
+      else {
+        const t = maxAbs > 1e-9 ? Math.pow(clamp(Math.abs(v) / maxAbs, 0, 1), .75) : 0;
+        const target = v >= 0 ? strong : neg;
+        col = light.map((a, k) => Math.round(a + (target[k] - a) * t));
+      }
+      ctx.fillStyle = "rgb(" + col.join(",") + ")";
+      ctx.fillRect(x0 + c*cell, y0 + r*cell, cell - gap, cell - gap);
+    }
+  }
+  ctx.strokeStyle = "rgba(139,163,172,.35)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x0 - .5, y0 - .5, geom.gw + 1, geom.gh + 1);
+}
+
 /* ------------------------------------------------------------------ tabs */
 const MOD = {};
 let current = -1;
@@ -1101,36 +1185,39 @@ function bindHover(cv, onMove, onLeave){
 
 /* ================================================================== 00 tensor */
 (function(){
-  const cvM = $("#cv-mnist"), cvC = $("#cv-cifar");
-  const cvR = $("#cv-ch-r"), cvG = $("#cv-ch-g"), cvB = $("#cv-ch-b");
-  const st = { digit: 5, cifar: 0, shuffle: false, perm: null, mHover: null, cHover: null, geomM: null, geomC: null };
+  const cvC = $("#cv-cifar"), cvR = $("#cv-ch-r"), cvG = $("#cv-ch-g"), cvB = $("#cv-ch-b");
+  const MEAN = [0.4914, 0.4822, 0.4465], STD = [0.2470, 0.2435, 0.2616];
+  const st = { cifar: 0, shuffle: false, perm: null, cHover: null, geomC: null };
 
   function makePerm(){
     const p = [];
-    for(let i = 0; i < 784; i++) p.push(i);
+    for(let i = 0; i < 1024; i++) p.push(i);
     let s = 20261221;
     const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
     for(let i = p.length - 1; i > 0; i--){
       const j = Math.floor(rnd() * (i + 1));
-      const t = p[i]; p[i] = p[j]; p[j] = t;
+      const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
     }
     return p;
   }
   function shownImg(){
-    const base = MNIST[st.digit].img;
+    const base = CIFAR[st.cifar].img;
     if(!st.shuffle) return base;
     if(!st.perm) st.perm = makePerm();
-    const out = new Uint8Array(784);
-    for(let i = 0; i < 784; i++) out[i] = base[st.perm[i]];
+    const out = new Uint8Array(3072);
+    for(let p = 0; p < 1024; p++){
+      const q = st.perm[p];
+      out[p*3] = base[q*3]; out[p*3+1] = base[q*3+1]; out[p*3+2] = base[q*3+2];
+    }
     return out;
   }
-  function drawM(){
-    const img = shownImg();
-    paint(cvM, +cvM.dataset.h || 356, (ctx, W, H) => {
-      const g = gridGeom(W, H, 28, 28, 16);
-      st.geomM = g;
-      drawGrayGrid(ctx, g, img);
-      if(st.mHover) outlineCell(ctx, g, st.mHover.r, st.mHover.c, C.rose, 2.2);
+  function drawC(){
+    const c = CIFAR[st.cifar], img = shownImg();
+    paint(cvC, +cvC.dataset.h || 330, (ctx, W, H) => {
+      const g = gridGeom(W, H, 32, 32, 14);
+      st.geomC = g;
+      drawRGBGrid(ctx, g, img);
+      if(st.cHover) outlineCell(ctx, g, st.cHover.r, st.cHover.c, "#ffffff", 2);
       if(st.shuffle){
         ctx.save();
         ctx.font = font(12, 600);
@@ -1143,71 +1230,43 @@ function bindHover(cv, onMove, onLeave){
         ctx.restore();
       }
     });
-  }
-  function drawC(){
-    const c = CIFAR[st.cifar];
-    paint(cvC, +cvC.dataset.h || 244, (ctx, W, H) => {
-      const g = gridGeom(W, H, 32, 32, 14);
-      st.geomC = g;
-      drawRGBGrid(ctx, g, c.img);
-      if(st.cHover) outlineCell(ctx, g, st.cHover.r, st.cHover.c, "#ffffff", 2);
-    });
-    [["#cv-ch-r", 0], ["#cv-ch-g", 1], ["#cv-ch-b", 2]].forEach(([sel, ch]) => {
-      const cv = $(sel);
-      paint(cv, +cv.dataset.h || 82, (ctx, W, H) => {
+    const chans = [[cvR, 0, 92], [cvG, 1, 92], [cvB, 2, 92]];
+    const hi = [[185,28,28],[21,128,61],[29,78,216]];
+    chans.forEach(([cv, ch, dh]) => {
+      paint(cv, +cv.dataset.h || dh, (ctx, W, H) => {
         const g = gridGeom(W, H, 32, 32, 4);
-        const vals = new Uint8Array(32*32);
-        for(let i = 0; i < 1024; i++) vals[i] = c.img[i*3 + ch];
-        // draw as raw channel intensities
         const {x0, y0, cell, cols, rows} = g;
-        const hi = [[176,42,58],[26,120,80],[40,84,158]][ch];
-        for(let r = 0; r < rows; r++) for(let cc = 0; cc < cols; cc++) {
-          const v = Math.pow(vals[r*cols + cc] / 255, .9);
-          ctx.fillStyle = "rgb(" + hi.map(c => Math.round(250 + (c-250)*v)).join(",") + ")";
-          ctx.fillRect(x0 + cc*cell, y0 + r*cell, cell, cell);
+        for(let r = 0; r < rows; r++){
+          for(let cc = 0; cc < cols; cc++){
+            const v = Math.pow(img[(r*cols + cc)*3 + ch] / 255, .9);
+            ctx.fillStyle = "rgb(" + hi[ch].map(c2 => Math.round(250 + (c2 - 250)*v)).join(",") + ")";
+            ctx.fillRect(x0 + cc*cell, y0 + r*cell, cell, cell);
+          }
         }
+        ctx.strokeStyle = "rgba(139,163,172,.4)"; ctx.lineWidth = 1;
+        ctx.strokeRect(x0 - .5, y0 - .5, g.gw + 1, g.gh + 1);
       });
     });
   }
-  function updateM(){
-    const img = shownImg();
-    $("#hint-mnist").textContent = "数字 " + MNIST[st.digit].label + " · 28×28" + (st.shuffle ? " · 像素已打乱" : "");
-    if(st.mHover){
-      const {r, c} = st.mHover;
-      const raw = img[r*28 + c];
-      $("#rd-pos").textContent = "(" + r + ", " + c + ")";
-      $("#rd-idx").textContent = String(r*28 + c);
-      $("#rd-raw").textContent = String(raw);
-      $("#rd-norm").textContent = fmt((raw/255 - 0.1307)/0.3081, 3);
-    } else {
-      ["#rd-pos", "#rd-idx", "#rd-raw", "#rd-norm"].forEach(id => $(id).textContent = "—");
-    }
-  }
   function updateC(){
-    const c = CIFAR[st.cifar];
-    $("#hint-cifar").textContent = c.name + " · " + c.label;
+    const c = CIFAR[st.cifar], img = shownImg();
+    $("#hint-cifar").textContent = c.name + " · " + c.label + " · 3×32×32 RGB" + (st.shuffle ? " · 像素已打乱" : "");
     if(st.cHover){
-      const idx = (st.cHover.r*32 + st.cHover.c)*3;
-      $("#rd-cifar-pos").textContent = "(" + st.cHover.r + ", " + st.cHover.c + ")";
-      $("#rd-rgb").textContent = "(" + c.img[idx] + ", " + c.img[idx+1] + ", " + c.img[idx+2] + ")";
+      const r = st.cHover.r, cc0 = st.cHover.c;
+      const p = r*32 + cc0, idx = p*3;
+      const rgb = [img[idx], img[idx+1], img[idx+2]];
+      $("#rd-cifar-pos").textContent = "(" + r + ", " + cc0 + ")";
+      $("#rd-pos").textContent = "(" + r + ", " + cc0 + ")";
+      $("#rd-rgb").textContent = "(" + rgb[0] + ", " + rgb[1] + ", " + rgb[2] + ")";
+      $("#rd-idx-r").textContent = "R " + p + " · G " + (1024 + p) + " · B " + (2048 + p);
+      $("#rd-idx-gb").textContent = "p = " + p;
+      const norm = rgb.map((v, k) => fmt((v/255 - MEAN[k]) / STD[k], 2));
+      $("#rd-norm-rgb").textContent = "(" + norm[0] + ", " + norm[1] + ", " + norm[2] + ")";
     } else {
-      $("#rd-cifar-pos").textContent = "—";
-      $("#rd-rgb").textContent = "—";
+      ["#rd-cifar-pos", "#rd-pos", "#rd-rgb", "#rd-idx-r", "#rd-idx-gb", "#rd-norm-rgb"].forEach(id => $(id).textContent = "—");
     }
   }
   function buildBtns(){
-    const box = $("#mnist-btns");
-    box.innerHTML = "";
-    MNIST.forEach((s, i) => {
-      const b = document.createElement("button");
-      b.className = "digit-btn" + (i === st.digit ? " on" : "");
-      b.textContent = String(s.label);
-      b.addEventListener("click", () => {
-        st.digit = i; st.shuffle = false; st.perm = null; st.mHover = null;
-        buildBtns(); drawM(); updateM();
-      });
-      box.appendChild(b);
-    });
     const cbox = $("#cifar-btns");
     cbox.innerHTML = "";
     CIFAR.forEach((c, i) => {
@@ -1215,51 +1274,48 @@ function bindHover(cv, onMove, onLeave){
       b.className = "digit-btn" + (i === st.cifar ? " on" : "");
       b.textContent = c.name;
       b.addEventListener("click", () => {
-        st.cifar = i; st.cHover = null;
+        st.cifar = i; st.cHover = null; st.shuffle = false; st.perm = null;
         buildBtns(); drawC(); updateC();
       });
       cbox.appendChild(b);
     });
   }
-
-  cvM.addEventListener("mousemove", e => {
-    if(!st.geomM) return;
-    const r = cvM.getBoundingClientRect();
-    const cell = cellAtXY(st.geomM, e.clientX - r.left, e.clientY - r.top);
-    if(cell){ st.mHover = cell; drawM(); updateM(); }
-  });
-  cvM.addEventListener("mouseleave", () => { st.mHover = null; drawM(); updateM(); });
   cvC.addEventListener("mousemove", e => {
     if(!st.geomC) return;
     const r = cvC.getBoundingClientRect();
     const cell = cellAtXY(st.geomC, e.clientX - r.left, e.clientY - r.top);
-    if(cell){ st.cHover = cell; drawC(); updateC(); }
+    if(cell){
+      if(!st.cHover || cell.r !== st.cHover.r || cell.c !== st.cHover.c){
+        st.cHover = cell; drawC(); updateC();
+      }
+    } else if(st.cHover){ st.cHover = null; drawC(); updateC(); }
   });
   cvC.addEventListener("mouseleave", () => { st.cHover = null; drawC(); updateC(); });
-
-  $("#btn-shuffle").addEventListener("click", () => {
-    st.shuffle = true;
-    if(!st.perm) st.perm = makePerm();
-    drawM(); updateM();
+  $("#btn-cifar-shuffle").addEventListener("click", () => {
+    st.shuffle = true; if(!st.perm) st.perm = makePerm();
+    drawC(); updateC();
   });
-  $("#btn-unshuffle").addEventListener("click", () => {
-    st.shuffle = false; st.mHover = null;
-    drawM(); updateM();
+  $("#btn-cifar-unshuffle").addEventListener("click", () => {
+    st.shuffle = false; st.cHover = null;
+    drawC(); updateC();
   });
-
   buildBtns();
-  MOD[0] = { show(){ drawM(); drawC(); updateM(); updateC(); } };
+  drawC(); updateC();
+  MOD[0] = { show(){ drawC(); updateC(); } };
 })();
 
 /* ================================================================== 01 convolution */
 (function(){
   const cvIn = $("#cv-conv-in"), cvOut = $("#cv-conv-out");
+  const CHN = ["R", "G", "B"];
   const st = {
-    digit: 5, kernel: "vedge", stride: 1, pad: 1, relu: true,
-    outR: 14, outC: 14, scan: false, timer: null,
-    raw: null, act: null, geomIn: null, geomOut: null, inHover: null
+    cifar: 0, kernel: "vedge", stride: 1, pad: 1, relu: true, ch: "rgb",
+    outR: 16, outC: 16, raw: null, act: null, maxPos: [1,1,1], signedMax: 1,
+    geomIn: null, geomOut: null, inHover: null,
+    scanning: true, manual: false, timer: null, hoverPaused: false
   };
 
+  function currentImg(){ return CIFAR[st.cifar].img; }
   function kernelVals(){ return KERNELS[st.kernel].k; }
   function fmtK(v){
     if(Math.abs(v) < 1e-9) return "0";
@@ -1267,34 +1323,55 @@ function bindHover(cv, onMove, onLeave){
     return v.toFixed(2);
   }
   function compute(){
-    st.raw = conv2d(MNIST[st.digit].img, 28, 28, kernelVals(), st.pad, st.stride);
-    st.act = reluArr(st.raw.out, st.relu);
-    // 初始选中响应最大的输出格，方便看到非零的乘加过程
-    let bi = 0, bv = -Infinity;
-    for(let i = 0; i < st.act.length; i++){
-      const v = st.relu ? st.act[i] : Math.abs(st.act[i]);
-      if(v > bv){ bv = v; bi = i; }
+    const raw = conv2dRGB(currentImg(), 32, 32, kernelVals(), st.pad, st.stride);
+    st.raw = raw;
+    st.maxPos = raw.ch.map(a => maxPosOf(a));
+    let sm = 0;
+    raw.ch.forEach(arr => { for(let i = 0; i < arr.length; i++) if(Math.abs(arr[i]) > sm) sm = Math.abs(arr[i]); });
+    st.signedMax = sm || 1;
+    st.act = raw.ch.map(a => reluArr(a, st.relu));
+    // 选中响应最明显的格子，方便看到非零的乘加过程
+    const n = raw.rows * raw.cols;
+    let best = 0, bv = -Infinity;
+    for(let i = 0; i < n; i++){
+      let score = 0;
+      for(let k = 0; k < 3; k++) score += st.relu ? Math.max(0, st.act[k][i]) : Math.abs(st.act[k][i]);
+      if(score > bv){ bv = score; best = i; }
     }
-    st.outR = Math.floor(bi / st.raw.cols);
-    st.outC = bi % st.raw.cols;
-  }
-  function maxOf(){
-    let m = 0;
-    for(let i = 0; i < st.act.length; i++) if(Math.abs(st.act[i]) > m) m = Math.abs(st.act[i]);
-    return m || 1;
+    st.outR = Math.floor(best / raw.cols);
+    st.outC = best % raw.cols;
   }
   function windowValues(){
-    const k = kernelVals();
-    const x = [], prod = [];
+    const k = kernelVals(), img = currentImg();
     const h0 = st.outR * st.stride - st.pad, w0 = st.outC * st.stride - st.pad;
-    const img = MNIST[st.digit].img;
+    const sums = [0, 0, 0];
+    for(let cr = 0; cr < 3; cr++){
+      for(let cc = 0; cc < 3; cc++){
+        const ir = h0 + cr, ic = w0 + cc;
+        if(ir >= 0 && ir < 32 && ic >= 0 && ic < 32){
+          const idx = (ir*32 + ic) * 3, kk = k[cr*3 + cc];
+          sums[0] += img[idx] / 255 * kk;
+          sums[1] += img[idx+1] / 255 * kk;
+          sums[2] += img[idx+2] / 255 * kk;
+        }
+      }
+    }
+    let ch = st.ch === "rgb" ? 0 : +st.ch;
+    if(st.ch === "rgb"){
+      let best = -1;
+      for(let k2 = 0; k2 < 3; k2++){
+        if(Math.abs(sums[k2]) > best){ best = Math.abs(sums[k2]); ch = k2; }
+      }
+    }
+    const x = [], prod = [];
     for(let i = 0; i < 9; i++){
       const dr = Math.floor(i/3), dc = i % 3;
       const ir = h0 + dr, ic = w0 + dc;
-      const v = (ir >= 0 && ir < 28 && ic >= 0 && ic < 28) ? img[ir*28 + ic] / 255 : 0;
+      const v = (ir >= 0 && ir < 32 && ic >= 0 && ic < 32) ? img[(ir*32 + ic)*3 + ch] / 255 : 0;
       x.push(v); prod.push(v * k[i]);
     }
-    return { x, prod, h0, w0, sum: prod.reduce((a, b) => a + b, 0) };
+    const after = sums.map(v => st.relu ? Math.max(0, v) : v);
+    return { x, prod, h0, w0, sums, after, ch, sum: sums.reduce((a, b) => a + b, 0) };
   }
   function matHTML(vals, o){
     o = o || {};
@@ -1305,55 +1382,65 @@ function bindHover(cv, onMove, onLeave){
       return '<div class="' + cls + '">' + txt + '</div>';
     }).join("");
   }
-
+  function updateScanBtn(){
+    const b = $("#btn-scan");
+    if(b) b.textContent = st.scanning ? "❚❚ 自动扫描" : "▶ 自动扫描";
+  }
   function draw(){
-    const img = MNIST[st.digit].img;
-    const vals = st.act;
+    const img = currentImg();
+    const h0 = st.outR * st.stride - st.pad, w0 = st.outC * st.stride - st.pad;
     paint(cvIn, +cvIn.dataset.h || 336, (ctx, W, H) => {
-      const g = gridGeom(W, H, 28, 28, 14);
+      const g = gridGeom(W, H, 32, 32, 14);
       st.geomIn = g;
-      drawGrayGrid(ctx, g, img);
-      const h0 = st.outR * st.stride - st.pad, w0 = st.outC * st.stride - st.pad;
+      drawRGBGrid(ctx, g, img);
       const r0 = Math.max(0, h0), c0 = Math.max(0, w0);
-      const r1 = Math.min(27, h0 + 2), c1 = Math.min(27, w0 + 2);
+      const r1 = Math.min(31, h0 + 2), c1 = Math.min(31, w0 + 2);
       if(r1 >= r0 && c1 >= c0) outlineWindow(ctx, g, r0, c0, r1, c1, C.amber, 2.4, .12);
       if(st.inHover) outlineCell(ctx, g, st.inHover.r, st.inHover.c, C.rose, 1.6);
     });
     paint(cvOut, +cvOut.dataset.h || 336, (ctx, W, H) => {
       const g = gridGeom(W, H, st.raw.cols, st.raw.rows, 14);
       st.geomOut = g;
-      drawHeatGrid(ctx, g, vals, st.raw.cols, st.raw.rows, maxOf());
+      if(st.ch === "rgb"){
+        drawRGBFeature(ctx, g, st.act, st.maxPos, st.relu, st.signedMax);
+      } else {
+        const ch = +st.ch;
+        const m = st.relu ? st.maxPos[ch] : Math.max(1e-9, st.raw.maxAbs[ch]);
+        drawChannelHeat(ctx, g, st.act[ch], g.cols, g.rows, m, ch, st.relu);
+      }
       outlineCell(ctx, g, st.outR, st.outC, C.amber, 2.4);
     });
-    // kernel matrix
     $("#k-mat").innerHTML = matHTML(kernelVals(), { sign: true, fmt: "int" });
     $("#rd-kname").textContent = KERNELS[st.kernel].name;
     $("#rd-kreuse").textContent = String(st.raw.rows * st.raw.cols);
     const win = windowValues();
     $("#rd-opos").textContent = "(" + st.outR + ", " + st.outC + ")";
     $("#rd-win").textContent = "(" + win.h0 + ", " + win.w0 + ")";
-    $("#rd-sum").textContent = fmt(win.sum, 3);
-    $("#rd-bias").textContent = fmt(win.sum, 3) + "  (b = 0)";
-    const act = st.relu ? Math.max(0, win.sum) : win.sum;
-    $("#rd-act").textContent = fmt(act, 3);
+    $("#rd-sum").textContent = "R " + fmt(win.sums[0], 2) + " · G " + fmt(win.sums[1], 2) + " · B " + fmt(win.sums[2], 2);
+    $("#rd-act").textContent = "R " + fmt(win.after[0], 2) + " · G " + fmt(win.after[1], 2) + " · B " + fmt(win.after[2], 2);
+    $("#win-title").textContent = "输入窗口 x（" + CHN[win.ch] + " 通道）";
+    $("#prod-title").textContent = "乘积 x·k（" + CHN[win.ch] + " 通道）";
     $("#win-mat").innerHTML = matHTML(win.x, { d: 2 });
     $("#prod-mat").innerHTML = matHTML(win.prod, { sign: true, d: 2 });
-    $("#rd-formula").innerHTML = "S = " + st.stride + ", P = " + st.pad + "，K = 3：输出边长 = ⌊(28 + 2·" + st.pad + " − 3) / " + st.stride + "⌋ + 1 = " + st.raw.rows + "。<br>当前窗口的 9 个乘积之和 = " + fmt(win.sum, 3) + (st.relu ? "，ReLU 后为 " + fmt(act, 3) + "。" : "（ReLU 已关闭）。") + (win.h0 < 0 || win.w0 < 0 || win.h0 + 2 > 27 || win.w0 + 2 > 27 ? "<br>窗口越过了图像边界，越界位置按 padding = 0 处理。" : "");
-    $("#hint-conv").textContent = "stride " + st.stride + " · padding " + st.pad + " · " + (st.relu ? "ReLU 后" : "ReLU 前");
-    $("#cap-conv-out").textContent = "输出特征图 " + st.raw.rows + "×" + st.raw.cols + " · 悬停任意格子查看它怎么算";
-    $("#rd-local").textContent = (28*28*9).toLocaleString("en-US");
+    $("#rd-formula").innerHTML = "S = " + st.stride + "，P = " + st.pad + "，K = 3，3 个通道：输出边长 = ⌊(32 + 2·" + st.pad + " − 3) / " + st.stride + "⌋ + 1 = " + st.raw.rows + "。<br>当前窗口三通道乘加和：R " + fmt(win.sums[0], 3) + "，G " + fmt(win.sums[1], 3) + "，B " + fmt(win.sums[2], 3) + (st.relu ? "；ReLU 后为 R " + fmt(win.after[0], 3) + "，G " + fmt(win.after[1], 3) + "，B " + fmt(win.after[2], 3) + "。" : "（ReLU 已关闭）。") + (win.h0 < 0 || win.w0 < 0 || win.h0 + 2 > 31 || win.w0 + 2 > 31 ? "<br>窗口越过了图像边界，越界位置按 padding = 0 处理。" : "") + "<br>RGB 合成时把三个通道的正激活分别映射到红 / 绿 / 蓝；小矩阵显示的是当前响应主导的 " + CHN[win.ch] + " 通道。";
+    $("#hint-conv").textContent = (st.scanning ? "自动扫描" : "已暂停") + " · stride " + st.stride + " · padding " + st.pad + " · " + (st.relu ? "ReLU 后" : "ReLU 前") + " · 3 通道";
+    $("#cap-conv-in").textContent = "CIFAR-10 输入 32×32×3 · 琥珀框是当前 3×3×3 窗口";
+    $("#cap-conv-out").textContent = "输出特征图 " + st.raw.rows + "×" + st.raw.cols + "×3 · 悬停可暂停并查看某个格子";
+    $("#rd-local").textContent = (32*32*27).toLocaleString("en-US");
+    $$("#conv-ch-seg button").forEach(b => b.classList.toggle("on", b.dataset.v === String(st.ch)));
     highlightBtns();
+    updateScanBtn();
   }
 
   function buildControls(){
-    const dbox = $("#conv-digit-btns");
+    const dbox = $("#conv-sample-btns");
     dbox.innerHTML = "";
-    MNIST.forEach((s, i) => {
+    CIFAR.forEach((c, i) => {
       const b = document.createElement("button");
-      b.className = "digit-btn" + (i === st.digit ? " on" : "");
-      b.textContent = String(s.label);
+      b.className = "digit-btn" + (i === st.cifar ? " on" : "");
+      b.textContent = c.name;
       b.addEventListener("click", () => {
-        st.digit = i; st.inHover = null;
+        st.cifar = i; st.inHover = null;
         dbox.querySelectorAll(".digit-btn").forEach((x, k) => x.classList.toggle("on", k === i));
         compute(); draw();
       });
@@ -1366,11 +1453,14 @@ function bindHover(cv, onMove, onLeave){
       b.dataset.k = key;
       b.textContent = KERNELS[key].name;
       if(i === 0) b.className = "on";
-      b.addEventListener("click", () => {
-        st.kernel = key; compute(); draw();
-      });
+      b.addEventListener("click", () => { st.kernel = key; compute(); draw(); });
       kseg.appendChild(b);
     });
+    $$("#conv-ch-seg button").forEach(b => b.addEventListener("click", () => {
+      st.ch = b.dataset.v;
+      $$("#conv-ch-seg button").forEach(x => x.classList.toggle("on", x === b));
+      draw();
+    }));
     $$("#stride-seg button").forEach(b => b.addEventListener("click", () => {
       st.stride = +b.dataset.v;
       $$("#stride-seg button").forEach(x => x.classList.toggle("on", x === b));
@@ -1381,7 +1471,7 @@ function bindHover(cv, onMove, onLeave){
       $$("#pad-seg button").forEach(x => x.classList.toggle("on", x === b));
       compute(); draw();
     }));
-    $("#ck-relu").addEventListener("change", e => { st.relu = e.target.checked; draw(); });
+    $("#ck-relu").addEventListener("change", e => { st.relu = e.target.checked; compute(); draw(); });
   }
   function highlightBtns(){
     $$("#kernel-seg button").forEach(b => b.classList.toggle("on", b.dataset.k === st.kernel));
@@ -1389,23 +1479,33 @@ function bindHover(cv, onMove, onLeave){
     $$("#pad-seg button").forEach(b => b.classList.toggle("on", +b.dataset.v === st.pad));
     $("#ck-relu").checked = st.relu;
   }
-  function stopScan(){
-    st.scan = false;
-    if(st.timer){ clearInterval(st.timer); st.timer = null; }
-    $("#btn-scan").textContent = "▶ 扫描";
+  function clearScanTimer(){ if(st.timer){ clearInterval(st.timer); st.timer = null; } }
+  function tickScan(){
+    if(!st.scanning || !st.raw) return;
+    const total = st.raw.rows * st.raw.cols;
+    let idx = st.outR * st.raw.cols + st.outC;
+    idx = (idx + 1) % total;
+    st.outR = Math.floor(idx / st.raw.cols);
+    st.outC = idx % st.raw.cols;
+    draw();
+  }
+  function resumeScanTimer(){
+    if(!st.timer && st.scanning && st.raw) st.timer = setInterval(tickScan, 70);
+    updateScanBtn();
+  }
+  function stopScan(manual){
+    st.scanning = false;
+    st.manual = !!manual;
+    clearScanTimer();
+    updateScanBtn();
+    if(manual) draw();
   }
   function startScan(){
-    if(st.scan){ stopScan(); return; }
-    st.scan = true;
-    $("#btn-scan").textContent = "❚❚ 暂停";
-    let idx = st.outR * st.raw.cols + st.outC;
-    const total = st.raw.rows * st.raw.cols;
-    st.timer = setInterval(() => {
-      idx = (idx + 5) % total;
-      st.outR = Math.floor(idx / st.raw.cols);
-      st.outC = idx % st.raw.cols;
-      draw();
-    }, 38);
+    st.scanning = true; st.manual = false; st.hoverPaused = false;
+    clearScanTimer();
+    st.timer = setInterval(tickScan, 70);
+    updateScanBtn();
+    draw();
   }
 
   cvOut.addEventListener("mousemove", e => {
@@ -1413,11 +1513,14 @@ function bindHover(cv, onMove, onLeave){
     const r = cvOut.getBoundingClientRect();
     const cell = cellAtXY(st.geomOut, e.clientX - r.left, e.clientY - r.top);
     if(cell){
-      if(st.scan) stopScan();
+      if(st.scanning && !st.hoverPaused){ st.hoverPaused = true; clearScanTimer(); }
       if(cell.r !== st.outR || cell.c !== st.outC){
         st.outR = cell.r; st.outC = cell.c; draw();
       }
     }
+  });
+  cvOut.addEventListener("mouseleave", () => {
+    if(st.hoverPaused){ st.hoverPaused = false; if(st.scanning) resumeScanTimer(); }
   });
   cvIn.addEventListener("mousemove", e => {
     if(!st.geomIn) return;
@@ -1428,111 +1531,124 @@ function bindHover(cv, onMove, onLeave){
     } else if(!cell && st.inHover){ st.inHover = null; draw(); }
   });
   cvIn.addEventListener("mouseleave", () => { st.inHover = null; draw(); });
-  $("#btn-scan").addEventListener("click", startScan);
+  $("#btn-scan").addEventListener("click", () => {
+    if(st.scanning) stopScan(true); else startScan();
+  });
 
   buildControls();
   compute();
   MOD[1] = {
-    show(){ compute(); draw(); },
-    hide(){ stopScan(); }
+    show(){ compute(); draw(); if(st.scanning && !st.manual) resumeScanTimer(); },
+    hide(){ clearScanTimer(); if(st.hoverPaused) st.hoverPaused = false; }
   };
+  draw();
 })();
 
 /* ================================================================== 02 pooling + receptive field */
 (function(){
   const cvIn = $("#cv-pool-in"), cvConv = $("#cv-pool-conv"), cvOut = $("#cv-pool-out");
-  const st = { digit: 8, pool: "max", selR: 6, selC: 6, conv: null, poolVals: null, geomIn: null, geomConv: null, geomOut: null };
-  let convGeom = null, convImg = null;
+  const CHN = ["R", "G", "B"];
+  const st = {
+    cifar: 0, pool: "max", selR: 6, selC: 6, conv: null, poolCh: null, poolMax: [1,1,1], poolKind: null,
+    geomIn: null, geomConv: null, geomOut: null,
+    scanning: true, manual: false, timer: null, hoverPaused: false
+  };
+  let convImg = null;
 
   function compute(){
-    convImg = MNIST[st.digit].img;
-    const raw = conv2d(convImg, 28, 28, KERNELS.vedge.k, 1, 1);
-    const relu = reluArr(raw.out, true);
-    st.conv = { vals: relu, rows: raw.rows, cols: raw.cols, maxAbs: raw.maxAbs || 1 };
-    // compute max abs of relu values
-    let m = 0;
-    for(let i = 0; i < relu.length; i++) if(relu[i] > m) m = relu[i];
-    st.conv.maxAbs = m || 1;
-    // pooled
-    st.poolRows = 14; st.poolCols = 14;
-    st.poolVals = new Float32Array(14*14);
-    st.poolKind = new Uint8Array(14*14);
-    for(let r = 0; r < 14; r++){
-      for(let c = 0; c < 14; c++){
-        const a = relu[(2*r)*28 + 2*c], b = relu[(2*r)*28 + 2*c + 1], d = relu[(2*r+1)*28 + 2*c], e = relu[(2*r+1)*28 + 2*c + 1];
-        if(st.pool === "max"){
-          let mx = a, kind = 0;
-          if(b > mx){ mx = b; kind = 1; }
-          if(d > mx){ mx = d; kind = 2; }
-          if(e > mx){ mx = e; kind = 3; }
-          st.poolVals[r*14 + c] = mx; st.poolKind[r*14 + c] = kind;
-        } else {
-          st.poolVals[r*14 + c] = (a + b + d + e) / 4;
+    convImg = CIFAR[st.cifar].img;
+    const raw = conv2dRGB(convImg, 32, 32, KERNELS.vedge.k, 1, 1);
+    const chans = raw.ch.map(a => reluArr(a, true));
+    const maxAbs = chans.map(a => maxPosOf(a));
+    st.conv = { ch: chans, rows: 32, cols: 32, maxAbs };
+    const N = 16 * 16;
+    const poolCh = [new Float32Array(N), new Float32Array(N), new Float32Array(N)];
+    const poolKind = [new Uint8Array(N), new Uint8Array(N), new Uint8Array(N)];
+    for(let r = 0; r < 16; r++){
+      for(let c = 0; c < 16; c++){
+        const i00 = (2*r)*32 + 2*c, i01 = i00 + 1, i10 = i00 + 32, i11 = i10 + 1;
+        for(let ch = 0; ch < 3; ch++){
+          const vals = [chans[ch][i00], chans[ch][i01], chans[ch][i10], chans[ch][i11]];
+          if(st.pool === "max"){
+            let mx = vals[0], kind = 0;
+            for(let k = 1; k < 4; k++) if(vals[k] > mx){ mx = vals[k]; kind = k; }
+            poolCh[ch][r*16 + c] = mx;
+            poolKind[ch][r*16 + c] = kind;
+          } else {
+            poolCh[ch][r*16 + c] = (vals[0] + vals[1] + vals[2] + vals[3]) / 4;
+          }
         }
       }
     }
-    // 默认选中池化后响应最大的格子
-    let bi = 0, bv = -Infinity;
-    for(let i = 0; i < st.poolVals.length; i++){
-      if(st.poolVals[i] > bv){ bv = st.poolVals[i]; bi = i; }
+    st.poolCh = poolCh;
+    st.poolKind = poolKind;
+    st.poolMax = poolCh.map(a => maxPosOf(a));
+    let best = 0, bv = -Infinity;
+    for(let i = 0; i < N; i++){
+      const score = poolCh[0][i] + poolCh[1][i] + poolCh[2][i];
+      if(score > bv){ bv = score; best = i; }
     }
-    st.selR = Math.floor(bi / 14); st.selC = bi % 14;
+    st.selR = Math.floor(best / 16); st.selC = best % 16;
   }
 
+  function posName(kind){ return ["左上", "右上", "左下", "右下"][kind] || ""; }
   function draw(){
     paint(cvIn, +cvIn.dataset.h || 235, (ctx, W, H) => {
-      const g = gridGeom(W, H, 28, 28, 12);
+      const g = gridGeom(W, H, 32, 32, 12);
       st.geomIn = g;
-      drawGrayGrid(ctx, g, convImg);
+      drawRGBGrid(ctx, g, convImg);
       const r0 = 2*st.selR - 1, c0 = 2*st.selC - 1;
       const rr0 = Math.max(0, r0), cc0 = Math.max(0, c0);
-      const rr1 = Math.min(27, r0 + 3), cc1 = Math.min(27, c0 + 3);
+      const rr1 = Math.min(31, r0 + 3), cc1 = Math.min(31, c0 + 3);
       outlineWindow(ctx, g, rr0, cc0, rr1, cc1, C.amber, 2.3, .12);
     });
     paint(cvConv, +cvConv.dataset.h || 235, (ctx, W, H) => {
-      const g = gridGeom(W, H, 28, 28, 12);
-      convGeom = g;
-      drawHeatGrid(ctx, g, st.conv.vals, 28, 28, st.conv.maxAbs);
+      const g = gridGeom(W, H, 32, 32, 12);
+      st.geomConv = g;
+      drawRGBFeature(ctx, g, st.conv.ch, st.conv.maxAbs, true);
       outlineWindow(ctx, g, 2*st.selR, 2*st.selC, 2*st.selR + 1, 2*st.selC + 1, C.amber, 2.3, .1);
     });
     paint(cvOut, +cvOut.dataset.h || 235, (ctx, W, H) => {
-      const g = gridGeom(W, H, 14, 14, 12);
+      const g = gridGeom(W, H, 16, 16, 12);
       st.geomOut = g;
-      drawHeatGrid(ctx, g, st.poolVals, 14, 14, Math.max(1e-6, maxArr(st.poolVals)));
+      drawRGBFeature(ctx, g, st.poolCh, st.poolMax, true);
       outlineCell(ctx, g, st.selR, st.selC, C.amber, 2.4);
     });
     const r = st.selR, c = st.selC;
-    const a = st.conv.vals[(2*r)*28 + 2*c], b = st.conv.vals[(2*r)*28 + 2*c + 1];
-    const d = st.conv.vals[(2*r+1)*28 + 2*c], e = st.conv.vals[(2*r+1)*28 + 2*c + 1];
-    const vals = [a, b, d, e];
+    const valsByCh = [0, 1, 2].map(ch => {
+      const a = st.conv.ch[ch][(2*r)*32 + 2*c], b = st.conv.ch[ch][(2*r)*32 + 2*c + 1];
+      const d = st.conv.ch[ch][(2*r+1)*32 + 2*c], e = st.conv.ch[ch][(2*r+1)*32 + 2*c + 1];
+      return [a, b, d, e];
+    });
+    const pooled = [0, 1, 2].map(ch => st.poolCh[ch][r*16 + c]);
     $("#rd-pool-pos").textContent = "(" + r + ", " + c + ")";
     $("#rd-pool-win").textContent = "行 " + (2*r) + "–" + (2*r+1) + "，列 " + (2*c) + "–" + (2*c+1);
-    $("#rd-pool-vals").textContent = vals.map(v => fmt(v, 3)).join(", ");
-    $("#rd-pool-val").textContent = fmt(st.poolVals[r*14 + c], 3);
+    $("#rd-pool-vals").innerHTML = valsByCh.map((vs, ch) => '<b style="color:' + ["#b91c1c","#15803d","#1d4ed8"][ch] + '">' + CHN[ch] + '</b> ' + vs.map(v => fmt(v, 2)).join(", ")).join("；");
+    $("#rd-pool-val").textContent = "R " + fmt(pooled[0], 3) + " · G " + fmt(pooled[1], 3) + " · B " + fmt(pooled[2], 3);
     const r0 = 2*r - 1, c0 = 2*c - 1;
-    $("#rd-pool-rf").textContent = "4×4 = 16 像素" + (r0 < 0 || c0 < 0 || r0+3 > 27 || c0+3 > 27 ? "（边界处含 padding 0）" : "");
-    const which = st.poolKind ? st.poolKind[r*14 + c] : 0;
-    const pos = [["左上", a], ["右上", b], ["左下", d], ["右下", e]][which] || ["", 0];
-    $("#rd-pool-note").textContent = st.pool === "max"
-      ? "最大池化选出了 2×2 窗口里的最大值 " + fmt(st.poolVals[r*14+c], 3) + "（来自" + pos[0] + " " + fmt(pos[1], 3) + "）；反向传播时梯度只回到这个位置。"
-      : "平均池化把 2×2 窗口里的 4 个数取平均：" + vals.map(v => fmt(v, 2)).join(" + ") + " → " + fmt(st.poolVals[r*14+c], 3) + "。";
-    $("#hint-pool").textContent = "垂直边缘核 · 2×2 " + (st.pool === "max" ? "最大" : "平均") + "池化";
-  }
-  function maxArr(a){
-    let m = 0;
-    for(let i = 0; i < a.length; i++) if(a[i] > m) m = a[i];
-    return m;
+    $("#rd-pool-rf").textContent = "4×4 = 16 像素 / 通道 × 3 通道" + (r0 < 0 || c0 < 0 || r0+3 > 31 || c0+3 > 31 ? "（边界处含 padding 0）" : "");
+    if(st.pool === "max"){
+      const parts = [0, 1, 2].map(ch => {
+        const kind = st.poolKind[ch][r*16 + c];
+        return CHN[ch] + " " + fmt(pooled[ch], 3) + "（来自" + posName(kind) + " " + fmt(valsByCh[ch][kind], 2) + "）";
+      });
+      $("#rd-pool-note").textContent = "最大池化在每个通道的 2×2 窗口里各取最大值：" + parts.join("，") + "。反向传播时每个通道的梯度只回到各自最大值的位置。";
+    } else {
+      $("#rd-pool-note").textContent = "平均池化在每个通道的 2×2 窗口里各取平均：" + [0,1,2].map(ch => CHN[ch] + " " + fmt(pooled[ch], 3)).join("，") + "。";
+    }
+    $("#hint-pool").textContent = "CIFAR-10 RGB · 垂直边缘核 · 2×2 " + (st.pool === "max" ? "最大" : "平均") + "池化";
+    $("#btn-pool-scan").textContent = st.scanning ? "❚❚ 自动扫描" : "▶ 自动扫描";
   }
 
   function buildControls(){
-    const dbox = $("#pool-digit-btns");
+    const dbox = $("#pool-sample-btns");
     dbox.innerHTML = "";
-    MNIST.forEach((s, i) => {
+    CIFAR.forEach((c, i) => {
       const b = document.createElement("button");
-      b.className = "digit-btn" + (i === st.digit ? " on" : "");
-      b.textContent = String(s.label);
+      b.className = "digit-btn" + (i === st.cifar ? " on" : "");
+      b.textContent = c.name;
       b.addEventListener("click", () => {
-        st.digit = i;
+        st.cifar = i;
         dbox.querySelectorAll(".digit-btn").forEach((x, k) => x.classList.toggle("on", k === i));
         compute(); draw();
       });
@@ -1544,25 +1660,62 @@ function bindHover(cv, onMove, onLeave){
       compute(); draw();
     }));
   }
+  function clearTimer(){ if(st.timer){ clearInterval(st.timer); st.timer = null; } }
+  function tick(){
+    if(!st.scanning) return;
+    let idx = st.selR*16 + st.selC;
+    idx = (idx + 1) % (16*16);
+    st.selR = Math.floor(idx / 16); st.selC = idx % 16;
+    draw();
+  }
+  function resumeTimer(){
+    if(!st.timer && st.scanning) st.timer = setInterval(tick, 150);
+    const b = $("#btn-pool-scan"); if(b) b.textContent = st.scanning ? "❚❚ 自动扫描" : "▶ 自动扫描";
+  }
+  function stopAuto(manual){
+    st.scanning = false; st.manual = !!manual;
+    clearTimer();
+    const b = $("#btn-pool-scan"); if(b) b.textContent = "▶ 自动扫描";
+    draw();
+  }
+  function startAuto(){
+    st.scanning = true; st.manual = false; st.hoverPaused = false;
+    clearTimer();
+    st.timer = setInterval(tick, 150);
+    const b = $("#btn-pool-scan"); if(b) b.textContent = "❚❚ 自动扫描";
+  }
+
   cvOut.addEventListener("mousemove", e => {
     if(!st.geomOut) return;
     const r = cvOut.getBoundingClientRect();
     const cell = cellAtXY(st.geomOut, e.clientX - r.left, e.clientY - r.top);
-    if(cell && (cell.r !== st.selR || cell.c !== st.selC)){
-      st.selR = cell.r; st.selC = cell.c; draw();
+    if(cell){
+      if(st.scanning && !st.hoverPaused){ st.hoverPaused = true; clearTimer(); }
+      if(cell.r !== st.selR || cell.c !== st.selC){
+        st.selR = cell.r; st.selC = cell.c; draw();
+      }
     }
+  });
+  cvOut.addEventListener("mouseleave", () => {
+    if(st.hoverPaused){ st.hoverPaused = false; if(st.scanning) resumeTimer(); }
   });
   cvOut.addEventListener("click", e => {
     if(!st.geomOut) return;
     const r = cvOut.getBoundingClientRect();
     const cell = cellAtXY(st.geomOut, e.clientX - r.left, e.clientY - r.top);
-    if(cell){ st.selR = cell.r; st.selC = cell.c; draw(); }
+    if(cell){ st.selR = cell.r; st.selC = cell.c; stopAuto(true); }
+  });
+  $("#btn-pool-scan").addEventListener("click", () => {
+    if(st.scanning) stopAuto(true); else startAuto();
   });
   buildControls();
   compute();
-  MOD[2] = { show(){ compute(); draw(); } };
+  MOD[2] = {
+    show(){ compute(); draw(); if(st.scanning && !st.manual) resumeTimer(); },
+    hide(){ clearTimer(); if(st.hoverPaused) st.hoverPaused = false; }
+  };
+  draw();
 })();
-
 
 /* ================================================================== 03 CNN tensor flow */
 (function(){
@@ -1688,7 +1841,7 @@ function bindHover(cv, onMove, onLeave){
   }
   function totalParams(m){ return flatLayers(m).reduce((s, l) => s + l.params, 0); }
 
-  const st = { model: "cifar", sel: null, playTimer: null };
+  const st = { model: "cifar", sel: null, playTimer: null, i: 0, manualPaused: false };
   const cvParams = $("#cv-params");
 
   function fmtN(n){ return n === 0 ? "0" : n.toLocaleString("en-US"); }
@@ -1700,7 +1853,7 @@ function bindHover(cv, onMove, onLeave){
       '<span class="ftype">' + layer.type + '</span>' +
       '<span class="fshape">' + layer.shape + '</span>' +
       '<span class="fparam">' + fmtN(layer.params) + '</span>';
-    d.addEventListener("click", () => selectLayer(layer));
+    d.addEventListener("click", () => { stopPlay(true); selectLayer(layer); });
     return d;
   }
   function renderFlow(){
@@ -1738,12 +1891,16 @@ function bindHover(cv, onMove, onLeave){
       });
     }
     $("#hint-model").textContent = m.label + " · 共 " + fmtN(totalParams(m)) + " 参数";
+    syncSelection();
+  }
+  function syncSelection(){
+    const layer = st.sel;
+    if(!layer) return;
+    $$("#flow .fnode").forEach(n => n.classList.toggle("on", n.querySelector(".fname").textContent === layer.name && n.querySelector(".fshape").textContent === layer.shape && n.querySelector(".ftype").textContent === layer.type));
   }
   function selectLayer(layer){
     st.sel = layer;
-    $$("#flow .fnode").forEach(n => n.classList.toggle("on", n.querySelector(".fname").textContent === layer.name && n.querySelector(".fshape").textContent === layer.shape && n.querySelector(".ftype").textContent === layer.type));
-    // ensure only exact selected node is highlighted
-    renderFlow();
+    syncSelection();
     $("#ld-name").textContent = layer.name + " · " + layer.type;
     $("#ld-tag").textContent = "参数量 " + fmtN(layer.params);
     $("#ld-grid").innerHTML =
@@ -1794,56 +1951,72 @@ function bindHover(cv, onMove, onLeave){
       b.textContent = label;
       b.className = key === st.model ? "on" : "";
       b.addEventListener("click", () => {
-        stopPlay();
+        if(key === st.model){ startPlay(true); return; }
+        if(st.playTimer){ clearInterval(st.playTimer); st.playTimer = null; }
         st.model = key;
         st.sel = MODELS[key].branches[0].layers[0];
+        st.i = 0;
         $$("#model-seg button").forEach(x => x.classList.toggle("on", x.textContent === label));
+        renderFlow();
         selectLayer(st.sel);
+        startPlay(true);
       });
       seg.appendChild(b);
     });
   }
-  function stopPlay(){
+  function stopPlay(manual){
     if(st.playTimer){ clearInterval(st.playTimer); st.playTimer = null; }
+    if(manual) st.manualPaused = true;
     $("#btn-flow-play").textContent = "▶ 逐层前向";
   }
-  function play(){
-    if(st.playTimer){ stopPlay(); return; }
+  function startPlay(restart){
+    if(st.playTimer){ clearInterval(st.playTimer); st.playTimer = null; }
+    st.manualPaused = false;
     const layers = flatLayers(MODELS[st.model]);
-    let i = 0;
-    st.sel = layers[0];
-    selectLayer(st.sel);
-    $("#btn-flow-play").textContent = "❚❚ 暂停";
-    st.playTimer = setInterval(() => {
-      i++;
-      if(i >= layers.length){ stopPlay(); return; }
-      selectLayer(layers[i]);
-    }, 620);
+    if(restart || !st.sel) st.i = 0;
+    else { const pos = layers.indexOf(st.sel); st.i = pos >= 0 ? pos : 0; }
+    $("#btn-flow-play").textContent = "❚❚ 暂停逐层前向";
+    const step = () => {
+      const ls = flatLayers(MODELS[st.model]);
+      if(st.i >= ls.length) st.i = 0;
+      selectLayer(ls[st.i]);
+      st.i++;
+    };
+    step();
+    st.playTimer = setInterval(step, 900);
   }
 
   buildButtons();
+  renderFlow();
   st.sel = MODELS.cifar.branches[0].layers[0];
-  $("#btn-flow-play").addEventListener("click", play);
+  selectLayer(st.sel);
+  $("#btn-flow-play").addEventListener("click", () => {
+    if(st.playTimer) stopPlay(true); else startPlay(false);
+  });
   MOD[3] = {
     show(){
       if(!st.sel) st.sel = MODELS[st.model].branches[0].layers[0];
-      selectLayer(st.sel);
+      if(!st.manualPaused) startPlay(true); else selectLayer(st.sel);
     },
-    hide(){ stopPlay(); }
+    hide(){ stopPlay(false); }
   };
 })();
+
 
 /* ================================================================== 04 why convolution */
 (function(){
   const cvDigit = $("#cv-shift-digit"), cvFeat = $("#cv-shift-feat"), cvChart = $("#cv-shift-chart");
-  const base = MNIST[1].img; // digit 1
+  const base = CIFAR[0].img; // benz (automobile)
   const K = KERNELS.vedge.k;
   function shiftImg(img, dx){
-    const out = new Uint8Array(784);
-    for(let r = 0; r < 28; r++){
-      for(let c = 0; c < 28; c++){
+    const out = new Uint8Array(3072);
+    for(let r = 0; r < 32; r++){
+      for(let c = 0; c < 32; c++){
         const sc = c - dx;
-        if(sc >= 0 && sc < 28) out[r*28 + c] = img[r*28 + sc];
+        if(sc >= 0 && sc < 32){
+          const i = (r*32 + c)*3, j = (r*32 + sc)*3;
+          out[i] = img[j]; out[i+1] = img[j+1]; out[i+2] = img[j+2];
+        }
       }
     }
     return out;
@@ -1857,14 +2030,17 @@ function bindHover(cv, onMove, onLeave){
     return na > 0 && nb > 0 ? dot / Math.sqrt(na*nb) : 0;
   }
   function convRes(im){
-    const raw = conv2d(im, 28, 28, K, 1, 1);
-    const relu = reluArr(raw.out, true);
-    let mx = 0, mr = 0, mc = 0;
-    for(let r = 0; r < 28; r++) for(let c = 0; c < 28; c++){
-      const v = relu[r*28 + c];
-      if(v > mx){ mx = v; mr = r; mc = c; }
+    const raw = conv2dRGB(im, 32, 32, K, 1, 1);
+    const ch = raw.ch.map(a => reluArr(a, true));
+    const maxPos = ch.map(a => maxPosOf(a));
+    let mx = -1, mr = 0, mc = 0;
+    for(let k = 0; k < 3; k++){
+      for(let i = 0; i < 1024; i++){
+        const v = ch[k][i];
+        if(v > mx){ mx = v; mr = Math.floor(i / 32); mc = i % 32; }
+      }
     }
-    return { vals: relu, relu, max: mx, r: mr, c: mc };
+    return { ch, maxPos, max: mx, r: mr, c: mc };
   }
   const SHIFTS = [-4,-3,-2,-1,0,1,2,3,4];
   const cache = SHIFTS.map(dx => {
@@ -1874,18 +2050,18 @@ function bindHover(cv, onMove, onLeave){
   });
   const maxNorm = Math.max.apply(null, cache.map(x => x.norm)) || 1;
   cache.forEach(x => x.norm = x.norm / maxNorm);
-  const st = { dx: 0, play: false, timer: null, dir: 1 };
+  const st = { dx: 0, play: false, manualPaused: false, timer: null, dir: 1 };
 
   function current(){ return cache.find(x => x.dx === st.dx) || cache[4]; }
   function draw(){
     const cur = current();
     paint(cvDigit, +cvDigit.dataset.h || 295, (ctx, W, H) => {
-      const g = gridGeom(W, H, 28, 28, 14);
-      drawGrayGrid(ctx, g, cur.im);
+      const g = gridGeom(W, H, 32, 32, 14);
+      drawRGBGrid(ctx, g, cur.im);
     });
     paint(cvFeat, +cvFeat.dataset.h || 295, (ctx, W, H) => {
-      const g = gridGeom(W, H, 28, 28, 14);
-      drawHeatGrid(ctx, g, cur.conv.vals, 28, 28, Math.max(1e-6, cur.conv.max));
+      const g = gridGeom(W, H, 32, 32, 14);
+      drawRGBFeature(ctx, g, cur.conv.ch, cur.conv.maxPos, true);
       outlineCell(ctx, g, cur.conv.r, cur.conv.c, C.amber, 2.3);
     });
     $("#rd-shift").textContent = (st.dx > 0 ? "+" : "") + st.dx + " 像素";
@@ -1893,8 +2069,7 @@ function bindHover(cv, onMove, onLeave){
     $("#rd-vmax").textContent = fmt(cur.conv.max, 3);
     $("#rd-vpos").textContent = "(" + cur.conv.r + ", " + cur.conv.c + ")";
     $("#lb-shift").textContent = (st.dx > 0 ? "+" : "") + st.dx;
-    $("#cap-shift").textContent = "平移 Δx = " + st.dx + " 像素";
-    // chart
+    $("#cap-shift").textContent = "CIFAR-10 · benz · 平移 Δx = " + st.dx + " 像素";
     paint(cvChart, +cvChart.dataset.h || 226, (ctx, W, H) => {
       const fr = chart(ctx, W, H, {
         xr: [-4.4, 4.4], yr: [0, 1.08],
@@ -1919,25 +2094,28 @@ function bindHover(cv, onMove, onLeave){
     });
   }
   function setDx(dx){ st.dx = clamp(dx, -4, 4); $("#sl-shift").value = st.dx; draw(); }
-  function stopPlay(){
+  function clearTimer(){ if(st.timer){ clearInterval(st.timer); st.timer = null; } }
+  function stopPlay(manual){
+    clearTimer();
     st.play = false;
-    if(st.timer){ clearInterval(st.timer); st.timer = null; }
+    if(manual) st.manualPaused = true;
     $("#btn-shift-play").textContent = "▶ 自动平移";
   }
-  function play(){
-    if(st.play){ stopPlay(); return; }
-    st.play = true;
-    $("#btn-shift-play").textContent = "❚❚ 暂停";
+  function startPlay(){
+    clearTimer();
+    st.play = true; st.manualPaused = false; st.dir = 1;
+    $("#btn-shift-play").textContent = "❚❚ 暂停自动平移";
     st.timer = setInterval(() => {
       let nx = st.dx + st.dir;
       if(nx > 4 || nx < -4){ st.dir *= -1; nx = st.dx + st.dir; }
       setDx(nx);
     }, 620);
   }
-  $("#sl-shift").addEventListener("input", e => { stopPlay(); setDx(+e.target.value); });
-  $("#btn-shift-zero").addEventListener("click", () => { stopPlay(); setDx(0); });
-  $("#btn-shift-play").addEventListener("click", play);
-  MOD[4] = { show(){ draw(); }, hide(){ stopPlay(); } };
+  $("#sl-shift").addEventListener("input", e => { stopPlay(true); setDx(+e.target.value); });
+  $("#btn-shift-zero").addEventListener("click", () => { stopPlay(true); setDx(0); });
+  $("#btn-shift-play").addEventListener("click", () => { if(st.play) stopPlay(true); else startPlay(); });
+  MOD[4] = { show(){ draw(); if(!st.manualPaused) startPlay(); }, hide(){ stopPlay(false); } };
+  draw();
 })();
 
 /* ================================================================== 05 rotation regression */
