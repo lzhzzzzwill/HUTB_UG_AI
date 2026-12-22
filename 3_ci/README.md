@@ -9,6 +9,21 @@
 
 两种算法均从零实现，仅使用 `numpy`、`random`、`sklearn`，不依赖任何进化算法框架。
 
+主 notebook 共 54 个 cell，按「遗传算法 · Iris」与「粒子群算法 · Wine」两段组织，末尾附 PCA 可视化与参考资料。
+
+## 目录内容
+
+| 文件 / 目录 | 说明 |
+| --- | --- |
+| `3_teach_ci.ipynb` | 主 notebook（54 个 cell）：GA · Iris 与 PSO · Wine 特征选择 |
+| [`ci_animation.html`](ci_animation.html) | 面板式交互演示（5 个主题） |
+| [`ci_data.json`](ci_data.json) | 内嵌 Iris / Wine 数据 |
+| [`genetic-algorithm/`](genetic-algorithm/) | 育种机（等轴测三维实验台，深色 / 浅色 + [设计说明](genetic-algorithm/README.md)） |
+| [`particle-swarm/`](particle-swarm/) | 搜索绘图台（等轴测三维实验台，深色 / 浅色 + [设计说明](particle-swarm/README.md)） |
+| `ga-bench/`、`ga-bench.zip` | 早期 GA 育种台版本与压缩包（兼容保留） |
+| [`GA育种台说明.md`](GA育种台说明.md)、[`动画演示说明.md`](动画演示说明.md) | 早期演示与面板动画的配套说明 |
+| `README.md` | 本文件 |
+
 ### 核心概念
 
 #### 遗传算法
@@ -291,15 +306,22 @@ Iris（150×4+类别）和 Wine（178×13+类别）两份完整数据，被 `ci_
 
 ---
 
-### 目录结构
+### 历史兼容版本
+
+`ga-bench/`（`ga-bench.html` 浅色、`ga-bench-dark.html` 深色）是早期版本的 GA 育种台，`ga-bench.zip` 为其打包文件，`GA育种台说明.md` 与 `动画演示说明.md` 为对应说明。当前推荐使用 `genetic-algorithm/`（新版育种机）与 `particle-swarm/`（PSO 搜索绘图台）；早期文件保留用于兼容旧链接与课堂对比。
+
+---
+
+## 目录结构
 
 ```
 3_ci/
-├── 3_teach_ci.ipynb        ← 主 notebook（GA + PSO）
+├── 3_teach_ci.ipynb        ← 主 notebook（54 cell，GA + PSO）
 ├── README.md                ← 本文件
 ├── ci_data.json             ← 内嵌 Iris/Wine 数据
 ├── ci_animation.html        ← 交互式教学演示（面板式，5 主题）
-├── genetic-algorithm/       ← 🎨 育种机 · GA 等轴测三维实验台
+├── 动画演示说明.md           ← ci_animation.html 的配套说明
+├── genetic-algorithm/       ← 🎨 育种机 · GA 等轴测三维实验台（当前版本）
 │   ├── index.html               （深色版，双击打开）
 │   ├── index-light.html         （浅色版）
 │   ├── build.mjs                构建脚本
@@ -309,15 +331,18 @@ Iris（150×4+类别）和 Wine（178×13+类别）两份完整数据，被 `ci_
 │   ├── scripts/inline-kit.mjs   工具包内联
 │   ├── shots/                   验证截图
 │   └── README.md                育种机详细设计（含 7 章）
-└── particle-swarm/          ← 🎨 搜索绘图台 · PSO 等轴测三维机床
-    ├── particle-swarm.html      （深色版）
-    ├── particle-swarm-light.html（浅色版）
-    ├── model.mjs                适应度场 + PSO（构建与网页共用）
-    ├── contour.mjs              marching squares 等高线生成
-    ├── build.mjs                构建脚本
-    ├── kit/                     anatomy 等轴测工具链
-    ├── shots/                   验证截图（desk / light / phone / ...）
-    └── README.md                绘图台详细设计
+├── particle-swarm/          ← 🎨 搜索绘图台 · PSO 等轴测三维机床
+│   ├── particle-swarm.html      （深色版）
+│   ├── particle-swarm-light.html（浅色版）
+│   ├── model.mjs                适应度场 + PSO（构建与网页共用）
+│   ├── contour.mjs              marching squares 等高线生成
+│   ├── build.mjs                构建脚本
+│   ├── kit/                     anatomy 等轴测工具链
+│   ├── shots/                   验证截图（desk / light / phone / ...）
+│   └── README.md                绘图台详细设计
+├── ga-bench/                ← 早期 GA 育种台（浅色 / 深色 + 源码 + shots）
+├── ga-bench.zip             ← 早期 GA 育种台压缩包
+└── GA育种台说明.md           ← 早期 GA 育种台的配套说明
 ```
 
 更多设计说明见仓库根目录 [飞书使用指南](https://zcny2hyusvg5.feishu.cn/wiki/IbrqwAI3QieTZykBvOWcIjN6nRf)。

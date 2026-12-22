@@ -43,6 +43,19 @@
 
 实验 4 在此基础上额外展示了：纯图像 CNN 的局限性 -> 引入结构化特征的必要性 -> 构建多模态模型（CNN 图像分支 + 全连接结构化特征分支 + 特征融合）。
 
+### 实验规模与训练配置
+
+为控制课堂运行时间，notebook 的四个实验只取部分数据；下表是代码中的实际设置：
+
+| 实验 | 训练 / 测试样本 | 传统基线训练 / 测试 | CNN 参数量 | 最大轮数 | 损失 |
+| --- | --- | --- | --- | --- | --- |
+| CIFAR-10 分类 | 8,000 / 2,000 | 3,000 / 800 | SimpleCNN 268,650 | 30（patience=5） | CrossEntropyLoss |
+| MNIST 分类 | 10,000 / 2,000 | 5,000 / 1,000 | SimpleMNISTCNN 206,922 | 30（patience=5） | CrossEntropyLoss |
+| Fashion-MNIST 旋转回归 | 12,000 中取 9,600 / 2,400 | 3,000 / 800 | RotationCNN 205,761 | 50（patience=5） | MSELoss（角度 −45°～45°） |
+| House Prices 回归 | 最多 5,000 条，按 8:2 划分 | 纯图像 CNN 基线 | HousePriceCNN 2,120,993 / MultiModalHouseCNN 2,121,393 | 50（patience=5） | MSELoss（log1p 房价） |
+
+四个 CNN 均使用 Adam（lr=0.001），Early Stopping 的 patience=5：分类看测试准确率、回归看测试 MAE。notebook 实现里早停监控的是测试集指标，课堂上可以提醒学生更规范的做法是另留验证集来早停和选模型。实验 4 的图像输入为 128×128，结构化特征为 `bed`、`bath`、`sqft`、`n_citi`（经 StandardScaler 标准化）。
+
 ## 🔧 交互式 HTML 教学演示
 
 本模块配了一个单文件、离线可用的交互式教学演示：**cv_animation.html**。
@@ -117,7 +130,7 @@
 
 ```bash
 conda activate teach
-pip install torch torchvision numpy pandas matplotlib scikit-learn tqdm pillow kagglehub
+pip install torch torchvision numpy pandas matplotlib scikit-learn tqdm pillow kagglehub streamlit
 ```
 
 | 库 | 用途 |
@@ -126,6 +139,7 @@ pip install torch torchvision numpy pandas matplotlib scikit-learn tqdm pillow k
 | `kagglehub` | 下载 House Prices and Images - SoCal 房价数据集 |
 | `sklearn` | 传统方法（Logistic Regression、Ridge 回归）、评估指标 |
 | `PIL` | 图像读取与预处理 |
+| `streamlit` | 运行配套的交互式图像分类演示应用（可选） |
 
 > **首次运行需下载数据集**：CIFAR-10 / MNIST / Fashion-MNIST 由 `torchvision` 自动下载；房价数据集通过 `kagglehub` 从 Kaggle 下载。
 
@@ -152,11 +166,38 @@ MPS（Apple Silicon GPU）、CUDA（NVIDIA GPU）和 CPU 均可运行。无 GPU 
 ## 注意事项
 
 - **数据集下载**：`torchvision` 首次运行时会自动下载 CIFAR-10 / MNIST / Fashion-MNIST。房价数据集需通过 `kagglehub` 下载，需要 Kaggle 账号认证。
-- **训练时间**：CIFAR-10 CNN 训练默认 5 个 epoch，适合 90 分钟课堂演示；电脑较慢可减至 3 个 epoch，想获得更好结果可增至 10--20 个 epoch。
-- **Early Stopping**：所有 CNN 训练均配置了早停机制（验证集连续 5 个 epoch 不提升则停止），训练完成后自动恢复最佳模型参数。
+- **训练时间**：分类 CNN 最多训练 30 个 epoch、回归 CNN 最多 50 个 epoch，并设置了 patience=5 的早停；课堂演示可根据机器速度在 notebook 中调小 `num_epochs`。
+- **Early Stopping**：所有 CNN 训练均配置了早停机制（patience=5），训练结束后自动恢复记录的最佳模型参数；注意 notebook 目前监控的是测试集指标（见上文「实验规模与训练配置」）。
 - **过拟合观察**：对比训练集和测试集的准确率曲线 -- 如果训练准确率远高于测试准确率，可能出现过拟合，这是课堂讲解的重要案例。
 - **模型保存**：CIFAR-10 和 MNIST 的 CNN 模型分别保存到 `saved_models_cifar/` 和 `saved_models_mnist/` 目录。
-- **模型应用**：可通过 `streamlit` 构建本地ui，使用外部数据集进行测试演示。
-```python
-streamlit run app.py
+
+## 配套应用（Streamlit）
+
+`notebook` 训练完成后会生成模型权重（`.pth` 文件，已被 `.gitignore` 忽略，不随仓库分发）。在对应模型目录下运行配套的 Streamlit 应用即可上传图片做推理演示：
+
+```bash
+# CIFAR-10 图像分类（需要 saved_models_cifar/cifar10_simple_cnn.pth）
+cd saved_models_cifar
+streamlit run app_cifar.py
+
+# MNIST 手写数字分类（需要 saved_models_mnist/mnist_simple_cnn.pth）
+cd saved_models_mnist
+streamlit run app_mnist.py
+```
+
+两个 `test/` 子目录内各放了 6 张示例图片，可直接上传体验；两个脚本都从当前工作目录读取对应的 `.pth` 文件，请保持上述 `cd` 顺序或自行调整路径。
+
+## 目录结构
+
+```
+6_cv/
+├── 6_teach_cv.ipynb                 ← 主 notebook（四个实验，166 cell）
+├── README.md                        ← 本文件
+├── cv_animation.html                ← 交互式教学演示（8 章，离线单文件）
+├── agent4video/                     ← 拓展任务：AI 编程助手纯代码 3D 短片《云图》
+├── data/                            ← 占位目录（运行后放下载的数据集）
+├── saved_models/                    ← 占位目录（早期实验用）
+├── saved_models_cifar/              ← CIFAR-10 应用 app_cifar.py + test/ 示例图（权重本地生成）
+├── saved_models_mnist/              ← MNIST 应用 app_mnist.py + test/ 示例图（权重本地生成）
+└── saved_models_house/              ← 占位目录（房价实验用）
 ```

@@ -1,8 +1,19 @@
-# 2_search -- 8数码难题 . 搜索算法
+# 2_search -- 8 数码难题 · 搜索算法
 
 ## 教学内容
 
 本实验围绕 **8数码难题**（8-Puzzle，3x3棋盘）展开，依次介绍可解性判定、无信息搜索（BFS、DFS）和启发式搜索（A*）。
+
+## 目录内容
+
+| 文件 / 目录 | 说明 |
+| --- | --- |
+| `2_teach_search.ipynb` | 主 notebook（10 个 cell）：可解性判定、BFS、DFS、A* |
+| [`search_animation.html`](search_animation.html) | 面板式交互演示（6 个主题） |
+| [`frontier-bench/`](frontier-bench/) | 边界台（等轴测三维实验台）：深色 / 浅色版本、源码与 [设计说明](frontier-bench/README.md) |
+| `frontier-bench.html` / `frontier-bench-light.html`、`preview-*.png` | 与 `frontier-bench/` 内当前页面一致的根目录兼容副本 |
+| `figure/` | 早期构建目录（脚本生成根目录版页面，见 [figure/README.md](figure/README.md)） |
+| `README.md` | 本文件 |
 
 核心知识点：
 - **问题建模**：将棋盘状态编码为一维数组，0 表示空格
@@ -168,6 +179,10 @@ node build.mjs --light   # frontier-bench-light.html（浅色）
 
 更多设计说明见 [frontier-bench/README.md](./frontier-bench/README.md)。
 
+### 历史兼容文件
+
+仓库根目录的 `frontier-bench.html`、`frontier-bench-light.html`、`preview-dark.png`、`preview-light.png` 与 `frontier-bench/` 内的同名文件内容一致，保留用于旧链接；`figure/` 是早期的构建目录（`build.mjs` 把页面写到 `2_search/` 根目录）。新代码、文档与截图以 [`frontier-bench/`](frontier-bench/) 为准。
+
 ---
 
 ## 目录结构
@@ -177,15 +192,18 @@ node build.mjs --light   # frontier-bench-light.html（浅色）
 ├── 2_teach_search.ipynb        ← 主 notebook（可解性 + BFS/DFS/A*）
 ├── README.md                    ← 本文件
 ├── search_animation.html        ← 交互式教学演示（面板式，含 6 主题）
-└── frontier-bench/              ← 🎨 边界台 · 等轴测三维实验台
-    ├── frontier-bench.html         （深色版）
-    ├── frontier-bench-light.html   （浅色版）
-    ├── preview-dark.png            预览截图
-    ├── preview-light.png           预览截图
-    ├── live.js                     页面交互逻辑
-    ├── model.mjs                   8 数码 + 三种边界规则模型
-    ├── geometry.mjs                零件几何定义
-    ├── build.mjs                   构建脚本
-    ├── kit/                        anatomy 等轴测工具链
-    └── README.md                   边界台详细说明
+├── frontier-bench.html          ← 边界台（根目录兼容副本，深色）
+├── frontier-bench-light.html    ← 边界台（根目录兼容副本，浅色）
+├── preview-dark.png / preview-light.png  ← 预览截图
+├── frontier-bench/              ← 🎨 边界台 · 等轴测三维实验台（当前版本）
+│   ├── frontier-bench.html          （深色版）
+│   ├── frontier-bench-light.html    （浅色版）
+│   ├── preview-dark.png / preview-light.png
+│   ├── live.js                      页面交互逻辑
+│   ├── model.mjs                    8 数码 + 三种边界规则模型
+│   ├── geometry.mjs                 零件几何定义
+│   ├── build.mjs                    构建脚本
+│   ├── kit/                         anatomy 等轴测工具链
+│   └── README.md                    边界台详细说明
+└── figure/                     ← 早期构建目录（源码 + kit + README）
 ```

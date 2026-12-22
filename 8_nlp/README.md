@@ -4,6 +4,8 @@
 
 本模块围绕 NLP 的两大核心范式展开：**文本理解**（BERT 情感分类）和**文本生成**（GPT/LLM）。
 
+目录内包含两个 notebook 和一个 Streamlit 应用：完整版 `8_teach_nlp.ipynb`（BERT 情感分类 + GPT/LLM 文本生成）与聚焦 BERT 的课堂版 `8_teach_nlp_markdown_teaching.ipynb`（TF-IDF 基线 → Tokenizer/Embedding/Attention → 微调与评估），以及配套的 `app.py`。
+
 ### 路线 A：BERT 情感分类（理解）
 
 ```
@@ -36,14 +38,16 @@
 
 | 文件 | 内容 |
 |------|------|
-| `8_teach_nlp.ipynb` | BERT 情感分类全流程 + GPT 架构与文本生成 + LLM 扩展（In-context Learning、Ollama 对话等） |
+| `8_teach_nlp.ipynb` | 完整版（79 个 cell，26 节）：BERT 情感分类全流程 + GPT 架构与文本生成 + LLM 扩展（In-context Learning、Ollama 对话等） |
+| `8_teach_nlp_markdown_teaching.ipynb` | 课堂聚焦版（39 个 cell，16 节）：只保留 BERT 中文情感分类主线——数据读取与长度统计、TF-IDF + 逻辑回归基线、Tokenizer、Embedding、Attention / 多头注意力可视化、BERT 微调、测试集混淆矩阵与人工文本预测 |
+| `app.py` | Streamlit 中文情感分析演示（加载微调后的 BERT 权重与 tokenizer） |
 
 ## 环境要求
 
 ```bash
 conda activate teach
 pip install torch transformers datasets huggingface_hub \
-    numpy pandas matplotlib scikit-learn tqdm requests
+    numpy pandas matplotlib scikit-learn tqdm requests streamlit
 ```
 
 | 库 | 用途 |
@@ -53,6 +57,7 @@ pip install torch transformers datasets huggingface_hub \
 | `huggingface_hub` | 模型与数据集下载 |
 | `torch` | PyTorch 训练 BERT 分类器 |
 | `scikit-learn` | TF-IDF + 传统分类器基线、评估指标 |
+| `streamlit` | 运行 `app.py` 的中文情感分析演示界面（可选） |
 
 ## 操作说明
 
@@ -80,7 +85,10 @@ cd 8_nlp
 - 输入中文评论文本，实时返回情感预测结果
 - 展示 Negative / Positive 的概率分布
 - 内置多条示例文本，覆盖不同情感倾向
-```python
+
+> **运行前请先修改路径**：`app.py` 中的 `MODEL_FILE` 和 `TOKENIZER_DIR` 目前写的是原作者本机路径，请改成你自己的 `saved_models_bert/bert_chinese_sentiment.pth` 与 `saved_models_bert/bert_tokenizer` 的实际路径。模型权重文件（`.pth` / `.safetensors`）被 `.gitignore` 忽略，不随仓库分发，需要先运行 notebook 训练生成。
+
+```bash
 streamlit run app.py
 ```
 
@@ -89,3 +97,18 @@ streamlit run app.py
 - ChnSentiCorp 是中文酒店评论情感数据集。训练完成后可通过迁移测试（电影 / 手机 / 课程评论等）检验模型的泛化能力。
 - `uer/gpt2-chinese-cluecorpussmall` 是通用中文 GPT-2 模型，生成结果展示语言建模规律，供教学理解自回归生成机制。
 - 所有模型下载到 `models/` 目录，数据集下载到 `data/` 目录。
+
+## 目录结构
+
+```
+8_nlp/
+├── 8_teach_nlp.ipynb                     ← 完整版（BERT + GPT/LLM，79 cell）
+├── 8_teach_nlp_markdown_teaching.ipynb   ← 课堂聚焦版（BERT 情感分类，39 cell）
+├── app.py                                ← Streamlit 中文情感分析应用
+├── README.md                             ← 本文件
+├── data/chnsenticorp/                    ← ChnSentiCorp 数据（CSV / Arrow）
+├── models/                               ← 预训练模型配置与分词器（大权重文件本地下载）
+└── saved_models_bert/                    ← 微调后的 BERT 权重与 tokenizer（本地生成 / 下载）
+```
+
+> 目录内的数据集来自 Hugging Face 的 ChnSentiCorp（中文酒店评论情感）；预训练模型为 `bert-base-chinese` 与 `uer/gpt2-chinese-cluecorpussmall`。`.spec-workflow/` 是工作流工具的模板目录，与 notebook 运行无关。

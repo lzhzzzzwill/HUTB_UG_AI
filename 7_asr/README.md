@@ -4,6 +4,13 @@
 
 本实验介绍语音信号处理和机器学习在语音理解中的应用。notebook 共约 68 个 cell，交替穿插 Markdown 讲解与可执行代码。
 
+本目录包含：
+
+| 文件 | 说明 |
+| --- | --- |
+| `7_teach_asr.ipynb` | 主 notebook（68 个 cell）：录音、波形/频谱/Mel/MFCC、情绪识别、方言识别、外部演示链接 |
+| `README.md` | 本文件 |
+
 ### 覆盖模块
 
 1. **语音信号处理基础** -- 波形、频谱、梅尔频谱、MFCC 特征
@@ -154,3 +161,15 @@ pip install numpy pandas matplotlib scikit-learn librosa sounddevice scipy ipyth
 3. 按顺序执行 cell
 
 > macOS 用户首次使用麦克风时需要在系统设置中授权（系统设置 → 隐私 → 麦克风）。
+
+## 目录结构
+
+```
+7_asr/
+├── 7_teach_asr.ipynb     ← 主 notebook（68 个 cell）
+└── README.md             ← 本文件
+```
+
+## 运行时会生成的本地文件
+
+notebook 通过麦克风录音并写入 `student_voice.wav`，情绪与方言数据分别保存到 `voice_emotion_dataset/`、`dialect_voice_dataset/` 目录。这些录音属于每次运行的本地数据，不随仓库分发；第一次运行前请确认麦克风权限。

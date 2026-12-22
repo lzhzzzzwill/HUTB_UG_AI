@@ -9,6 +9,8 @@
 | [`nn_regression_lab.html`](nn_regression_lab.html) | 9 页回归实验室，数据与 notebook 同步 |
 | [`nn_animation.html`](nn_animation.html) | 从感知器到 Transformer 的概念动画（8 节） |
 
+配套文档：[`回归实验室说明.md`](回归实验室说明.md)（9 页实验室操作与数字口径）、[`动画演示说明.md`](动画演示说明.md)（概念动画操作与 45 分钟导览）、[`Transformer教学讲义.md`](Transformer教学讲义.md)（Transformer 架构与注意力补充讲义）、[`data/README.md`](data/README.md)（数据来源与许可）。
+
 ---
 
 ## 本实验要回答的问题
@@ -251,7 +253,10 @@ python 5_nn/build_html_data.py
 ├── nn_regression_lab.html            ← 9 页回归实验室（单文件）
 ├── html_data.json                    ← 实验室内嵌数据（由脚本生成）
 ├── build_html_data.py                ← 运行 notebook 并刷新实验室数据
-└── nn_animation.html                 ← 概念动画（感知器 → Transformer）
+├── nn_animation.html                 ← 概念动画（感知器 → Transformer）
+├── 回归实验室说明.md                  ← 回归实验室操作说明
+├── 动画演示说明.md                    ← 概念动画操作与导览
+└── Transformer教学讲义.md            ← Transformer 补充讲义（原理、注意力、代码对照）
 ```
 
 ---
